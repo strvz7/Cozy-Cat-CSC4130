@@ -1,0 +1,107 @@
+================================================================================
+COZY CAT APP - GAME BALANCE CONFIGURATION GUIDE
+File: config/game_balance.csv
+================================================================================
+
+HOW TO EDIT
+-----------
+1. Open `config/game_balance.csv` in Excel, Google Sheets, VS Code, or Notepad.
+2. Only change the `value` column (column 4). Leave `section`, `id`, and `field`
+   unchanged so the game recognizes each setting.
+3. Save the file as plain CSV, then fully quit Cozy Cat (Tray -> Quit Cozy Cat)
+   and run `npm start` again to load your new values.
+4. If a row is missing or invalid, Cozy Cat safely falls back to its built-in
+   default so the app will never crash.
+
+CSV COLUMNS
+-----------
+- section : Category of the setting (economy, decay, personality, action, toy,
+            archetype, shop_wall, shop_floor, shop_couch, shop_fireplace,
+            shop_bookshelf).
+- id      : Specific item, action, toy, or cat variation being configured.
+- field   : Which property to change (price, hunger, mood, speed_mult, etc.).
+- value   : The numeric or tag value you want to use.
+- notes   : Human-readable reminder of what this row controls (ignored by code).
+
+================================================================================
+SECTION-BY-SECTION EXPLANATION
+================================================================================
+
+1. economy (Paw Points / pp)
+----------------------------
+- recovery_bars_threshold (default: 4)
+  How many naturally-decayed bar points must be recovered in the invisible
+  buffer to earn +1 pp. When the buffer reaches >= this value, you gain +1 pp
+  and the buffer resets to 0.
+  - Lower (e.g. 2 or 3) = faster pp earning.
+  - Higher (e.g. 5 or 6) = slower, rarer pp earning.
+
+2. decay (Passive Time-Based Stat Loss)
+---------------------------------------
+- hunger_per_min (default: 0.25) : Hunger bars lost per real minute (0.25 = 1 bar / 4 min).
+- energy_per_min (default: 0.20) : Energy bars lost per real minute (0.20 = 1 bar / 5 min).
+- mood_per_min   (default: 0.22) : Mood bars lost per real minute (0.22 = 1 bar / ~4.5 min).
+- offline_cap_minutes (default: 120) : Maximum minutes of decay applied after closing
+  the app and coming back later.
+
+3. personality (Cat Transformation Rules)
+-----------------------------------------
+- window_size (default: 12)
+  How many recent trait tags are kept in the rolling memory.
+- min_count (default: 4)
+  Minimum tags of a variation needed in the window to transform into it.
+- hysteresis (default: 2)
+  How many extra tags a new variation must lead the current variation by before
+  switching (prevents flickering back and forth).
+
+4. action (Care Buttons: feed, fish, play, pet, sleep, bath, toilet, wash_hands)
+--------------------------------------------------------------------------------
+- hunger / energy / mood : Positive numbers add bars (+2), negative numbers
+  subtract bars (-2), and 0 means no effect on that stat.
+  (Note: `play` uses the currently equipped toy's hunger/energy/mood values.)
+- duration_ms : How long the animation plays in milliseconds (2200 = 2.2 sec).
+- traits : Pipe-separated (`|`) personality tags added each time you do the
+  action. Valid tags: `default`, `fat`, `energetic`, `pampered` (or leave empty).
+  Example: `fat|fat` adds +2 fat tags; `default` adds +1 balanced tag.
+
+5. toy (Shop Toys: yarn, fish_doll, mouse, fishing_rod, teddy_bear)
+-------------------------------------------------------------------
+- price : Cost in Paw Points (pp). Setting `price` to `0` makes a toy free and
+  unlocked automatically!
+- hunger / energy / mood : Stat changes applied when pressing Play with this toy.
+- traits : Pipe-separated personality tags added when playing with this toy.
+
+6. archetype (Cat Variations: default, fat, energetic, pampered)
+----------------------------------------------------------------
+- hunger_decay_mult / energy_decay_mult / mood_decay_mult :
+  Multipliers on base decay rates (1.0 = normal, 1.25 = 25% faster decay,
+  0.8 = 20% slower decay).
+- speed_mult : Autonomous room & desktop overlay roaming speed multiplier
+  (1.0 = normal, 0.78 = slower waddle, 1.45 = fast sprint).
+- cursor_follow_speed : Speed (pixels per animation frame) when chasing a toy
+  held on your cursor in the Living Room.
+- Special archetype thresholds:
+  - fat / hangry_hunger_threshold (default: 2) : Fat cat gets hangry at <= this Hunger.
+  - fat / hangry_mood_mult (default: 1.8)      : Extra Mood decay multiplier while hangry.
+  - fat / fish_doll_follow_speed (default: 2.3): Faster chase speed when lured with Fish doll.
+  - energetic / refuse_sleep_above_energy (7)  : Zoomie cat refuses Sleep if Energy > this.
+  - pampered / refuse_feed_at_hunger (5)       : Fancy cat refuses plain Feed if Hunger >= this.
+  - pampered / teddy_mood_min (3)              : Minimum Mood gained when playing with Teddy bear.
+
+7. shop_wall / shop_floor / shop_couch / shop_fireplace / shop_bookshelf
+------------------------------------------------------------------------
+- price : Cost in Paw Points (pp) for each room decor item.
+  Set any item to `0` to make it free/unlocked from the start.
+
+================================================================================
+QUICK EDIT RECIPES
+================================================================================
+- Make all shop items cheaper:
+  Lower `price` values in the `toy` and `shop_*` sections.
+- Make Bath restore mood instead of losing mood:
+  Change `action,bath,mood,-2` to `action,bath,mood,1`.
+- Make Fat Cat transform after 3 Fish snacks instead of 2:
+  Change `personality,rules,min_count,4` to `6` (or `action,fish,traits,fat|fat` to `fat`).
+- Make Energetic Cat even faster when chasing toys:
+  Change `archetype,energetic,cursor_follow_speed,4.6` to `6.0`.
+================================================================================

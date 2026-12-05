@@ -10,17 +10,30 @@
 </head>
 <body>
   <div id="overlay-root" class="overlay-root">
-    <!-- Onboarding / Hint Bubble -->
+    <!-- Brief Overlay Shortcut Guide (first launch & reopenable via menu) -->
     <div id="hint-bubble" class="hint-bubble interactive hidden">
-      <div class="hint-text">
-        Left Click to Move me<br />
-        Right Click / Press 'Tab' on Keyboard to Open Menu
+      <div class="hint-title">Desktop Shortcuts</div>
+      <ul class="hint-list">
+        <li><strong>Drag</strong> — Move cat anywhere</li>
+        <li><strong>Click</strong> — Scoot cat away</li>
+        <li><strong>Right-Click / Alt+Shift+C</strong> — Menu</li>
+        <li><strong>Alt+Shift+T</strong> — Toy &amp; Pet Mode (chase cursor + click to pet!)</li>
+      </ul>
+      <div class="hint-actions">
+        <button id="btn-hint-dismiss" class="hint-ok-btn">Got it</button>
       </div>
       <div class="hint-tail"></div>
     </div>
 
+    <!-- Active Overlay Toy/Pet Mode Banner & Cursor -->
+    <div id="overlay-toy-banner" class="overlay-toy-banner interactive hidden">
+      <img id="overlay-toy-banner-icon" src="../../../assets/figma/ic_yarn.png" alt="" />
+      <span>Toy &amp; Pet Mode: Click cat to Pet &bull; Right-Click / Esc / Alt+Shift+T to exit</span>
+    </div>
+    <img id="overlay-toy-cursor" class="overlay-toy-cursor hidden" alt="" />
+
     <!-- Floating Overlaid Cat -->
-    <div id="overlay-cat" class="overlay-cat interactive" tabindex="0" title="Left-click to move • Right-click or Tab for menu"></div>
+    <div id="overlay-cat" class="overlay-cat interactive" tabindex="0" title="Drag to move • Click to scoot • Right-click for menu • Alt+Shift+T for Toy & Pet mode"></div>
     <img id="overlay-pet-anim" class="overlay-pet-anim hidden" alt="" />
 
     <!-- Right-Click / Tab Context Menu -->
@@ -33,9 +46,16 @@
       <button class="menu-item" data-action="pet-cat">
         <span>Pet cat</span>
       </button>
+      <button class="menu-item" data-action="toggle-toy-mode">
+        <span>Toy &amp; Pet Mode</span>
+        <span class="menu-shortcut-sm">Alt+Shift+T</span>
+      </button>
       <button class="menu-item" data-action="toggle-roaming">
-        <span>Toggle Roaming</span>
-        <span id="menu-roaming-pill" class="roaming-pill">Pause</span>
+        <span>Roaming</span>
+        <span id="menu-roaming-pill" class="roaming-pill on">ON</span>
+      </button>
+      <button class="menu-item" data-action="show-shortcuts">
+        <span>Shortcuts (?)</span>
       </button>
       <div class="menu-separator"></div>
       <button class="menu-item menu-item-quit" data-action="quit-prompt">

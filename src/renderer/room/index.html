@@ -13,8 +13,25 @@
   <div id="app" class="app-window">
     <!-- Title Bar -->
     <header id="title-bar" class="title-bar">
-      <div class="title-text">Cozy Cat</div>
+      <div class="title-left">
+        <div class="title-text">Cozy Cat</div>
+        <button id="hud-archetype-pill" class="archetype-pill" title="Click to view Cat Variations Guide">
+          <span id="hud-archetype-label">Cozy Cat</span>
+          <span class="archetype-pill-q">?</span>
+        </button>
+      </div>
       <div class="window-controls">
+        <span id="hud-pp-delta" class="pp-delta">+1 pp</span>
+        <button id="btn-shop-hud" class="pp-hud-btn" title="Open Cozy Shop">
+          <span id="shop-notify-dot" class="shop-notify-dot hidden"></span>
+          <img class="pp-shop-icon" src="../../../assets/figma/ic_shop.png" alt="Shop" />
+          <span class="pp-shop-label">Shop</span>
+          <span class="pp-hud-divider"></span>
+          <img class="pp-coin-icon" src="../../../assets/figma/ic_paw_point.png" alt="pp" />
+          <span id="hud-pp-count">0</span>
+          <span class="pp-unit">pp</span>
+        </button>
+        <button id="btn-minimize-app" class="min-chip" title="Minimize">_</button>
         <button id="btn-close-app" class="close-chip" title="Close Room">
           <img src="../../../assets/figma/ic_x.png" alt="Close" />
         </button>
@@ -24,7 +41,7 @@
 
     <!-- Stat Bar -->
     <section class="stat-bar">
-      <div class="stat-item" title="Hunger: Feed or give fish treats">
+      <div id="stat-item-hunger" class="stat-item" title="Hunger: Feed or give fish snacks">
         <img class="stat-icon-fish" src="../../../assets/figma/ic_fish.png" alt="Hunger" />
         <div class="stat-meta">
           <div class="stat-label">HUNGER</div>
@@ -38,7 +55,7 @@
         </div>
       </div>
 
-      <div class="stat-item" title="Energy: Sleep, take a bath, or wash paws">
+      <div id="stat-item-energy" class="stat-item" title="Energy: Sleep, take a bath, or wash paws">
         <div class="zzz-chip">Zzz</div>
         <div class="stat-meta">
           <div class="stat-label">ENERGY</div>
@@ -52,7 +69,7 @@
         </div>
       </div>
 
-      <div class="stat-item" title="Mood: Pet, play with yarn, fish treat, bath, or toilet">
+      <div id="stat-item-mood" class="stat-item" title="Mood: Pet, play with toys, fish snack, or toilet">
         <img class="stat-icon-heart" src="../../../assets/figma/ic_heart.png" alt="Mood" />
         <div class="stat-meta">
           <div class="stat-label">MOOD</div>
@@ -100,8 +117,13 @@
 
           <!-- Cat Interactive Sprite & Action Animations -->
           <div id="living-cat" class="cat-sprite" title="Click to Pet Cozy Cat"></div>
+          <div id="living-sparkle" class="cat-sparkle hidden"></div>
+          <img id="living-reaction-bubble" class="reaction-bubble hidden" alt="" />
           <div id="living-sprite-anim" class="sprite-anim hidden"></div>
           <img id="living-action-anim" class="action-anim hidden" alt="" />
+          <div id="toy-hearts-layer" class="toy-hearts-layer"></div>
+          <img id="toy-cursor" class="toy-cursor hidden" alt="" />
+          <div id="cursor-toy-chip" class="cursor-toy-chip hidden"></div>
         </div>
 
         <!-- Bathroom -->
@@ -137,16 +159,23 @@
           <img id="bath-action-anim" class="action-anim hidden" alt="" />
         </div>
 
-        <!-- Build Mode -->
+        <!-- Inventory / Customize Mode -->
         <div id="view-build" class="build-view hidden">
           <div class="build-toolbar">
-            <div class="build-title">Build mode</div>
+            <div class="build-title">Inventory</div>
             <div class="build-tabs">
+              <button class="pixel-btn build-tab" data-tab="toys">Toys</button>
               <button class="pixel-btn build-tab active" data-tab="furniture">Furniture</button>
               <button class="pixel-btn build-tab" data-tab="walls">Walls</button>
               <button class="pixel-btn build-tab" data-tab="floors">Floors</button>
             </div>
-            <button id="btn-build-done" class="pixel-btn pixel-btn-amber">Done</button>
+            <div class="build-toolbar-actions">
+              <button id="btn-open-shop-build" class="pixel-btn pixel-btn-cream build-shop-btn" title="Open Cozy Shop">
+                <img src="../../../assets/figma/ic_shop.png" alt="" />
+                <span>Shop</span>
+              </button>
+              <button id="btn-build-done" class="pixel-btn pixel-btn-amber">Done</button>
+            </div>
           </div>
 
           <div class="build-content">
@@ -166,6 +195,9 @@
           <div id="rail-tooltip-title" class="rail-tooltip-title"></div>
           <div id="rail-tooltip-desc" class="rail-tooltip-desc"></div>
         </div>
+
+        <!-- Play Button Hover Toy Switcher -->
+        <div id="toy-quick-menu" class="toy-quick-menu hidden"></div>
 
         <!-- Full-bar / System Status Message (Heuristic #4) -->
         <div id="status-banner" class="status-banner hidden">
@@ -227,6 +259,65 @@
                 <button id="btn-settings-save" class="pixel-btn pixel-btn-amber">Save Settings</button>
               </div>
             </div>
+          </div>
+        </div>
+
+        <!-- Shop Modal -->
+        <div id="shop-modal" class="modal-scrim hidden">
+          <div class="shop-dialog">
+            <div class="dialog-title shop-dialog-title">
+              <div class="shop-title-left">
+                <img src="../../../assets/figma/ic_shop.png" alt="" />
+                <span>Cozy Shop</span>
+              </div>
+              <div class="shop-title-right">
+                <div class="shop-balance-pill">
+                  <img src="../../../assets/figma/ic_paw_point.png" alt="pp" />
+                  <span id="shop-pp-count">0</span>
+                  <span>pp</span>
+                </div>
+                <button id="btn-shop-close" class="pixel-btn pixel-btn-sm pixel-btn-cream">Close</button>
+              </div>
+            </div>
+            <div class="shop-body">
+              <div class="shop-tabs">
+                <button class="pixel-btn pixel-btn-sm shop-tab active" data-shop-tab="all">All</button>
+                <button class="pixel-btn pixel-btn-sm shop-tab" data-shop-tab="toys">Toys</button>
+                <button class="pixel-btn pixel-btn-sm shop-tab" data-shop-tab="furniture">Furniture</button>
+                <button class="pixel-btn pixel-btn-sm shop-tab" data-shop-tab="walls">Walls</button>
+                <button class="pixel-btn pixel-btn-sm shop-tab" data-shop-tab="floors">Floors</button>
+              </div>
+              <div id="shop-hint-text" class="shop-hint">Care for Cozy Cat as stats naturally decay over time to earn Paw Points (pp).</div>
+              <div id="shop-grid" class="shop-grid"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Visual Cat Variations Guide Modal -->
+        <div id="archetype-guide-modal" class="modal-scrim hidden">
+          <div class="guide-dialog">
+            <div class="dialog-title shop-dialog-title">
+              <span>Cat Variations Guide</span>
+              <button id="btn-guide-close" class="pixel-btn pixel-btn-sm pixel-btn-cream">Close</button>
+            </div>
+            <div class="guide-body">
+              <div id="guide-grid" class="guide-grid"></div>
+              <div class="guide-footer">
+                Tip: Regular <strong>Feed / Sleep / Pet</strong> brings any variation back to <strong>Cozy Cat</strong>.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Skippable 3-Tip First-Launch Onboarding -->
+        <div id="room-onboarding-tip" class="onboarding-card hidden">
+          <div class="onboarding-top">
+            <span id="onboarding-step" class="onboarding-step">1 / 3</span>
+            <button id="btn-onboarding-skip" class="onboarding-skip">Skip</button>
+          </div>
+          <div id="onboarding-text" class="onboarding-text"></div>
+          <div class="onboarding-actions">
+            <button id="btn-onboarding-next" class="pixel-btn pixel-btn-sm pixel-btn-amber">Next</button>
           </div>
         </div>
       </section>

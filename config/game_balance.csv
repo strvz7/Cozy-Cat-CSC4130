@@ -1,0 +1,118 @@
+section,id,field,value,notes
+economy,pp,recovery_bars_threshold,4,Natural decayed bar points needed to earn +1 pp (invisible buffer resets to 0)
+decay,global,hunger_per_min,0.25,Hunger bars lost per minute of real time
+decay,global,energy_per_min,0.20,Energy bars lost per minute of real time
+decay,global,mood_per_min,0.22,Mood bars lost per minute of real time
+decay,global,offline_cap_minutes,120,Max offline minutes of decay applied when reopening the app
+personality,rules,window_size,12,Rolling number of recent trait tags remembered
+personality,rules,min_count,4,Minimum tags needed in window to activate a variation
+personality,rules,hysteresis,2,Extra tag lead needed to switch from an active variation
+action,feed,hunger,2,Feed kibble Hunger change
+action,feed,energy,0,Feed kibble Energy change
+action,feed,mood,0,Feed kibble Mood change
+action,feed,duration_ms,2200,Feed animation duration in ms
+action,feed,traits,default,Pipe-separated personality tags added (empty = none)
+action,fish,hunger,1,Fish snack Hunger change
+action,fish,energy,0,Fish snack Energy change
+action,fish,mood,1,Fish snack Mood change
+action,fish,duration_ms,2200,Fish snack animation duration in ms
+action,fish,traits,fat|fat,Pipe-separated personality tags added
+action,play,duration_ms,4200,Play animation / cursor-chase duration in ms
+action,pet,hunger,0,Pet Hunger change
+action,pet,energy,0,Pet Energy change
+action,pet,mood,1,Pet Mood change
+action,pet,duration_ms,1800,Pet animation duration in ms
+action,pet,traits,default,Pipe-separated personality tags added
+action,sleep,hunger,-1,Sleep Hunger change
+action,sleep,energy,3,Sleep Energy change
+action,sleep,mood,0,Sleep Mood change
+action,sleep,duration_ms,2800,Sleep animation duration in ms
+action,sleep,traits,default,Pipe-separated personality tags added
+action,bath,hunger,0,Bath Hunger change
+action,bath,energy,1,Bath Energy change
+action,bath,mood,-2,Bath Mood change
+action,bath,duration_ms,2400,Bath animation duration in ms
+action,bath,traits,pampered,Pipe-separated personality tags added
+action,toilet,hunger,-1,Toilet Hunger change
+action,toilet,energy,0,Toilet Energy change
+action,toilet,mood,1,Toilet Mood change
+action,toilet,duration_ms,2200,Toilet animation duration in ms
+action,toilet,traits,pampered,Pipe-separated personality tags added
+action,wash_hands,hunger,0,Wash Hands Hunger change
+action,wash_hands,energy,1,Wash Hands Energy change
+action,wash_hands,mood,0,Wash Hands Mood change
+action,wash_hands,duration_ms,2000,Wash Hands animation duration in ms
+action,wash_hands,traits,pampered,Pipe-separated personality tags added
+toy,yarn,price,0,Starter Yarn ball price in pp (0 = unlocked by default)
+toy,yarn,hunger,0,Yarn ball Play Hunger change
+toy,yarn,energy,-1,Yarn ball Play Energy change
+toy,yarn,mood,2,Yarn ball Play Mood change
+toy,yarn,traits,energetic,Pipe-separated personality tags added when playing
+toy,fish_doll,price,10,Fish doll price in pp
+toy,fish_doll,hunger,1,Fish doll Play Hunger change
+toy,fish_doll,energy,0,Fish doll Play Energy change
+toy,fish_doll,mood,2,Fish doll Play Mood change
+toy,fish_doll,traits,fat|fat,Pipe-separated personality tags added when playing
+toy,mouse,price,10,Mouse toy price in pp
+toy,mouse,hunger,0,Mouse toy Play Hunger change
+toy,mouse,energy,-1,Mouse toy Play Energy change
+toy,mouse,mood,2,Mouse toy Play Mood change
+toy,mouse,traits,energetic,Pipe-separated personality tags added when playing
+toy,fishing_rod,price,14,Mouse rod price in pp
+toy,fishing_rod,hunger,0,Mouse rod Play Hunger change
+toy,fishing_rod,energy,-2,Mouse rod Play Energy change
+toy,fishing_rod,mood,3,Mouse rod Play Mood change
+toy,fishing_rod,traits,energetic|energetic,Pipe-separated personality tags added when playing
+toy,teddy_bear,price,12,Teddy bear price in pp
+toy,teddy_bear,hunger,0,Teddy bear Play Hunger change
+toy,teddy_bear,energy,1,Teddy bear Play Energy change
+toy,teddy_bear,mood,2,Teddy bear Play Mood change
+toy,teddy_bear,traits,pampered|pampered,Pipe-separated personality tags added when playing
+archetype,default,hunger_decay_mult,1.0,Cozy Cat Hunger decay multiplier
+archetype,default,energy_decay_mult,1.0,Cozy Cat Energy decay multiplier
+archetype,default,mood_decay_mult,1.0,Cozy Cat Mood decay multiplier
+archetype,default,speed_mult,1.0,Cozy Cat roaming speed multiplier
+archetype,default,cursor_follow_speed,2.8,Cozy Cat cursor-toy follow speed (px/frame)
+archetype,fat,hunger_decay_mult,1.25,Chonky Cat Hunger decay multiplier
+archetype,fat,energy_decay_mult,1.0,Chonky Cat Energy decay multiplier
+archetype,fat,mood_decay_mult,1.0,Chonky Cat Mood decay multiplier
+archetype,fat,hangry_hunger_threshold,2,Chonky Cat becomes hangry when Hunger <= this value
+archetype,fat,hangry_mood_mult,1.8,Extra Mood decay multiplier while hangry
+archetype,fat,speed_mult,0.78,Chonky Cat roaming speed multiplier
+archetype,fat,cursor_follow_speed,1.55,Chonky Cat cursor-toy follow speed (px/frame)
+archetype,fat,fish_doll_follow_speed,2.3,Chonky Cat cursor follow speed when lured with Fish doll
+archetype,energetic,hunger_decay_mult,1.0,Zoomie Cat Hunger decay multiplier
+archetype,energetic,energy_decay_mult,1.2,Zoomie Cat Energy decay multiplier
+archetype,energetic,mood_decay_mult,1.0,Zoomie Cat Mood decay multiplier
+archetype,energetic,speed_mult,1.45,Zoomie Cat roaming speed multiplier
+archetype,energetic,cursor_follow_speed,4.6,Zoomie Cat cursor-toy follow speed (px/frame)
+archetype,energetic,refuse_sleep_above_energy,7,Zoomie Cat refuses Sleep when Energy > this value
+archetype,pampered,hunger_decay_mult,1.0,Fancy Cat Hunger decay multiplier
+archetype,pampered,energy_decay_mult,0.95,Fancy Cat Energy decay multiplier
+archetype,pampered,mood_decay_mult,1.0,Fancy Cat Mood decay multiplier
+archetype,pampered,speed_mult,0.85,Fancy Cat roaming speed multiplier
+archetype,pampered,cursor_follow_speed,2.0,Fancy Cat cursor-toy follow speed for Teddy bear (px/frame)
+archetype,pampered,refuse_feed_at_hunger,5,Fancy Cat refuses plain Feed kibble when Hunger >= this value
+archetype,pampered,teddy_mood_min,3,Minimum Mood gained when Fancy Cat plays with Teddy bear
+shop_wall,warm_brown,price,0,Starter Warm brown wall (0 = free)
+shop_wall,honey_gold,price,8,Honey gold wall price in pp
+shop_wall,soft_sage,price,10,Soft sage wall price in pp
+shop_wall,plain_cream,price,0,Plain warm wall (0 = free)
+shop_floor,tan_oak,price,0,Starter Tan oak floor (0 = free)
+shop_floor,dark_oak,price,8,Dark oak floor price in pp
+shop_floor,plain_sand,price,0,Plain oak floor (0 = free)
+shop_couch,original,price,0,Starter Cream sofa (0 = free)
+shop_couch,ash_gray,price,12,Gray sofa price in pp
+shop_couch,none,price,0,Minimal no-sofa option (0 = free)
+shop_fireplace,original,price,0,Starter fireplace (0 = free)
+shop_fireplace,stone,price,15,Stone hearth price in pp
+shop_fireplace,terracotta,price,15,Warm clay hearth price in pp
+shop_fireplace,slate,price,18,Slate hearth price in pp
+shop_fireplace,none,price,0,Minimal no-fireplace option (0 = free)
+shop_bookshelf,original,price,0,Starter bookshelf (0 = free)
+shop_bookshelf,pastel,price,14,Pastel bookshelf price in pp
+shop_bookshelf,oak_cabinet,price,12,Oak cabinet price in pp
+shop_bookshelf,white_shelf,price,16,White bookshelf price in pp
+shop_bookshelf,white_cabinet,price,16,White cabinet price in pp
+shop_bookshelf,walnut_cabinet,price,18,Walnut cabinet price in pp
+shop_bookshelf,none,price,0,Minimal no-bookshelf option (0 = free)

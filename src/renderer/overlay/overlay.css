@@ -25,6 +25,48 @@ html, body {
   overflow: hidden;
 }
 
+.overlay-root.overlay-toy-active,
+.overlay-root.overlay-toy-active * {
+  cursor: none !important;
+}
+
+.overlay-toy-banner {
+  position: fixed;
+  top: 14px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(44, 33, 24, 0.92);
+  border: 3px solid #d9a25b;
+  color: #f1e2c4;
+  padding: 6px 14px;
+  font-size: 13px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  z-index: 40;
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.35);
+}
+
+.overlay-toy-banner img {
+  width: 20px;
+  height: 20px;
+  image-rendering: pixelated;
+  object-fit: contain;
+}
+
+.overlay-toy-cursor {
+  position: fixed;
+  width: 40px;
+  height: 40px;
+  z-index: 50;
+  pointer-events: none;
+  image-rendering: pixelated;
+  object-fit: contain;
+  transform: translate(-50%, -50%);
+  filter: drop-shadow(0 3px 2px rgba(44, 33, 24, 0.5));
+}
+
 .overlay-cat {
   position: absolute;
   width: 96px;
@@ -37,6 +79,13 @@ html, body {
 
 .overlay-cat.dragging {
   cursor: grabbing;
+  animation: catDragSway 0.45s ease-in-out infinite alternate;
+  transform-origin: center top;
+}
+
+@keyframes catDragSway {
+  from { transform: rotate(-5deg) translateY(-3px); }
+  to { transform: rotate(5deg) translateY(-3px); }
 }
 
 .overlay-cat.facing-left {
@@ -51,19 +100,61 @@ html, body {
   pointer-events: none;
 }
 
-/* Speech Hint Bubble */
+/* Speech Hint Bubble / Shortcut Guide */
 .hint-bubble {
   position: absolute;
-  max-width: 240px;
+  width: 285px;
   background: #f1e2c4;
   border: 3px solid #2c2118;
-  padding: 8px 10px;
+  padding: 9px 11px;
   color: #2c2118;
-  font-size: 13px;
+  font-size: 12px;
+  line-height: 1.3;
+  box-shadow: 3px 3px 0 rgba(44, 33, 24, 0.32);
+  z-index: 30;
+}
+
+.hint-title {
+  font-size: 14px;
   font-weight: 700;
-  line-height: 1.25;
-  box-shadow: 3px 3px 0 rgba(44, 33, 24, 0.28);
+  color: #442a15;
+  margin-bottom: 5px;
+}
+
+.hint-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin-bottom: 8px;
+}
+
+.hint-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.hint-ok-btn {
+  height: 24px;
+  padding: 0 10px;
+  background: #d9a25b;
+  border: 2px solid #2c2118;
+  color: #2c2118;
+  font-family: 'Pixelify Sans', monospace;
+  font-size: 12px;
+  font-weight: 700;
   cursor: pointer;
+}
+
+.hint-ok-btn:hover {
+  filter: brightness(1.08);
+}
+
+.menu-shortcut-sm {
+  font-family: 'Consolas', monospace;
+  font-size: 10px;
+  font-weight: 700;
+  color: #6a4528;
 }
 
 .hint-tail {
@@ -130,16 +221,23 @@ html, body {
 }
 
 .roaming-pill {
-  width: 92px;
-  height: 26px;
+  min-width: 48px;
+  height: 22px;
+  padding: 0 6px;
   background: #3b2a1c;
-  border: 3px solid #2c2118;
+  border: 2px solid #2c2118;
   color: #c9b18b;
-  font-size: 14px;
+  font-size: 12px;
   font-weight: 700;
-  display: flex;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
+  flex-shrink: 0;
+}
+
+.roaming-pill.on {
+  background: #9fab91;
+  color: #2c2118;
 }
 
 .menu-separator {

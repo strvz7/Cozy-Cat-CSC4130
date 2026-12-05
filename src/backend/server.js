@@ -1,3 +1,5 @@
+const fs = require('fs');
+const path = require('path');
 const http = require('http');
 const express = require('express');
 const { WebSocketServer } = require('ws');
@@ -13,12 +15,20 @@ function createBackendServer({
   const app = express();
   app.use(express.json());
 
+  let adminEnabled = false;
+  const adminModulePath = path.join(__dirname, '..', 'admin', 'adminRoutes.js');
+  if (fs.existsSync(adminModulePath)) {
+    const { mountAdminRoutes } = require(adminModulePath);
+    mountAdminRoutes({ app, engine });
+    adminEnabled = true;
+  }
+
   app.get('/api/health', (_req, res) => {
-    res.json({ ok: true, service: 'cozy-cat-backend', time: Date.now() });
+    res.json({ ok: true, service: 'cozy-cat-backend', adminEnabled, time: Date.now() });
   });
 
   app.get('/api/state', (_req, res) => {
-    res.json({ ok: true, state: engine.getSnapshot() });
+    res.json({ ok: true, state: engine.getSnapshot(), adminEnabled });
   });
 
   app.post('/api/actions/:actionId', (req, res) => {
@@ -38,10 +48,23 @@ function createBackendServer({
       if (!resRoom.ok) return res.status(400).json(resRoom);
     }
     const decorPatch = {};
-    for (const key of ['wall', 'floor', 'couch', 'fireplace', 'bookshelf']) {
+    for (const key of ['wall', 'floor', 'couch', 'fireplace', 'bookshelf', 'equippedToy']) {
       if (body[key] !== undefined) decorPatch[key] = body[key];
     }
     const result = engine.updateDecor(decorPatch);
+    if (!result.ok) {
+      return res.status(403).json(result);
+    }
+    return res.json(result);
+  });
+
+  app.post('/api/shop/buy', (req, res) => {
+    const { category, itemId } = req.body || {};
+    const result = engine.purchaseItem(category, itemId);
+    if (!result.ok) {
+      const status = result.reason === 'unknown_item' ? 404 : 409;
+      return res.status(status).json(result);
+    }
     return res.json(result);
   });
 
@@ -114,10 +137,12 @@ function createBackendServer({
   const onStateUpdate = (snapshot) => broadcast('state:update', snapshot);
   const onActionStarted = (payload) => broadcast('action:started', payload);
   const onActionBlocked = (payload) => broadcast('action:blocked', payload);
+  const onShopPurchased = (payload) => broadcast('shop:purchased', payload);
 
   engine.on('state:update', onStateUpdate);
   engine.on('action:started', onActionStarted);
   engine.on('action:blocked', onActionBlocked);
+  engine.on('shop:purchased', onShopPurchased);
 
   return {
     app,
@@ -141,6 +166,7 @@ function createBackendServer({
       engine.off('state:update', onStateUpdate);
       engine.off('action:started', onActionStarted);
       engine.off('action:blocked', onActionBlocked);
+      engine.off('shop:purchased', onShopPurchased);
       return new Promise((resolve) => {
         for (const client of wss.clients) {
           client.terminate();

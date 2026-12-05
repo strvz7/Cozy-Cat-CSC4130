@@ -356,7 +356,7 @@ async function bootstrap() {
     }
   });
 
-  // Global accessibility shortcut to summon the cat's desktop menu
+  // Global accessibility shortcuts for desktop overlay menu & interactive Toy/Pet mode
   try {
     globalShortcut.register('Alt+Shift+C', () => {
       if (overlayWindow && !overlayWindow.isDestroyed() && overlayWindow.isVisible()) {
@@ -365,6 +365,12 @@ async function bootstrap() {
         overlayWindow.webContents.send('cozy:overlay-command', { command: 'toggle-menu' });
       } else {
         showRoomWindow();
+      }
+    });
+    globalShortcut.register('Alt+Shift+T', () => {
+      if (overlayWindow && !overlayWindow.isDestroyed() && overlayWindow.isVisible()) {
+        overlayWindow.focus();
+        overlayWindow.webContents.send('cozy:overlay-command', { command: 'toggle-toy-mode' });
       }
     });
   } catch {

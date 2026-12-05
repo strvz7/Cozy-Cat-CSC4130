@@ -1,0 +1,68 @@
+{
+ "cat_sleepy_idle.png": {
+  "frame_w": 16,
+  "frame_h": 16,
+  "frames": 3,
+  "note": "sleepy loaf: droopy, closed (breath), yawn"
+ },
+ "cat_pampered_idle.png": {
+  "frame_w": 16,
+  "frame_h": 16,
+  "frames": 4,
+  "note": "proud sit, paw lick"
+ },
+ "cat_clingy_idle.png": {
+  "frame_w": 16,
+  "frame_h": 16,
+  "frames": 4,
+  "note": "reach up x2, belly-up x2"
+ },
+ "cat_aloof_idle.png": {
+  "frame_w": 16,
+  "frame_h": 16,
+  "frames": 4,
+  "note": "squint/unamused, back turned tail flick x3"
+ },
+ "cat_pounce.png": {
+  "frame_w": 16,
+  "frame_h": 16,
+  "frames": 4,
+  "note": "crouch, leap, swipe, land"
+ },
+ "cat_foodie_walk.png": {
+  "frame_w": 20,
+  "frame_h": 16,
+  "frames": 4,
+  "note": "chubby waddle"
+ },
+ "cat_zoomie_run.png": {
+  "frame_w": 16,
+  "frame_h": 16,
+  "frames": 4,
+  "note": "gallop"
+ },
+ "cat_drag.png": {
+  "frame_w": 16,
+  "frame_h": 16,
+  "frames": 2,
+  "note": "dangling held cat (overlay drag sprite)"
+ },
+ "fx_sparkle.png": {
+  "frame_w": 12,
+  "frame_h": 12,
+  "frames": 3,
+  "note": "sparkle"
+ },
+ "bubble_hangry.png": {
+  "frame_w": 16,
+  "frame_h": 16,
+  "frames": 1,
+  "note": "anger mark"
+ },
+ "bubble_refuse.png": {
+  "frame_w": 16,
+  "frame_h": 16,
+  "frames": 1,
+  "note": "sweat drop"
+ }
+}
