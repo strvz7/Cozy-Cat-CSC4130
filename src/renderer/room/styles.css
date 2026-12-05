@@ -53,7 +53,7 @@ img {
   -webkit-app-region: drag;
 }
 
-.archetype-pill,
+.guide-hud-btn,
 .window-controls,
 .window-controls * {
   -webkit-app-region: no-drag;
@@ -79,9 +79,9 @@ input:focus-visible {
   outline-offset: 1px;
 }
 
-.archetype-pill {
+.archetype-badge {
   height: 22px;
-  padding: 0 7px;
+  padding: 0 8px;
   background: #3b2a1c;
   border: 2px solid #2c2118;
   color: #e6d2b1;
@@ -90,43 +90,56 @@ input:focus-visible {
   font-weight: 700;
   display: inline-flex;
   align-items: center;
-  gap: 5px;
   letter-spacing: 0.3px;
-  cursor: pointer;
+  pointer-events: none;
 }
 
-.archetype-pill:hover {
-  filter: brightness(1.12);
-}
-
-.archetype-pill-q {
-  width: 14px;
-  height: 14px;
-  background: rgba(44, 33, 24, 0.75);
-  border-radius: 2px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 10px;
-  color: #ffd86b;
-}
-
-.archetype-pill.archetype-fat {
+.archetype-badge.archetype-fat {
   background: #7c4a26;
   color: #ffe2b3;
   border-color: #d9a25b;
 }
 
-.archetype-pill.archetype-energetic {
+.archetype-badge.archetype-energetic {
   background: #4f6b3c;
   color: #e9ffd8;
   border-color: #9fab91;
 }
 
-.archetype-pill.archetype-pampered {
+.archetype-badge.archetype-pampered {
   background: #6c3b63;
   color: #ffd9f2;
   border-color: #e5a8d6;
+}
+
+.guide-hud-btn {
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  margin-left: 2px;
+  background: #4e3724;
+  border: 2px solid #2c2118;
+  box-shadow: inset 0 -2px 0 #24180f, inset 0 1px 0 #8d6842;
+  color: #ffd86b;
+  font-family: 'Pixelify Sans', monospace;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.guide-hud-btn:hover {
+  background: #6a4528;
+  border-color: #d9a25b;
+  color: #fff0b8;
+}
+
+.guide-hud-btn:active {
+  transform: translateY(1px);
+  box-shadow: inset 0 1px 0 #24180f;
 }
 
 .window-controls {
@@ -187,24 +200,39 @@ input:focus-visible {
   to { transform: scale(1.2); }
 }
 
-.min-chip {
+.win-ctrl-btn {
   width: 30px;
   height: 26px;
   background: #d9c5a0;
   border: 3px solid #2c2118;
   color: #2c2118;
-  font-family: 'Consolas', monospace;
-  font-weight: 700;
-  font-size: 15px;
-  line-height: 1;
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
+  padding: 0;
 }
 
-.min-chip:hover {
+.win-ctrl-btn svg {
+  display: block;
+  shape-rendering: crispEdges;
+}
+
+.win-ctrl-btn:hover:not(:disabled) {
   background: #f1e2c4;
+}
+
+.win-ctrl-close {
+  background: #f1e2c4;
+}
+
+.win-ctrl-close:hover:not(:disabled) {
+  background: #ffdcb0;
+}
+
+.win-ctrl-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
 }
 
 .pp-hud-btn:hover {
@@ -542,6 +570,11 @@ input:focus-visible {
   object-fit: contain;
 }
 
+.rail-btn[data-action="pet"] img {
+  width: 30px;
+  height: 30px;
+}
+
 /* Stage */
 .stage {
   position: relative;
@@ -618,21 +651,21 @@ input:focus-visible {
 
 .room-window {
   position: absolute;
-  left: 30px;
-  top: 52px;
-  width: 192px;
-  height: 112px;
+  left: 44px;
+  top: 34px;
+  width: 204px;
+  height: 120px;
   overflow: hidden;
 }
 
 .room-window img {
-  width: 192px;
-  height: 248px;
+  width: 204px;
+  height: 264px;
 }
 
-.prop-paint-sun { left: 326px; top: 20px; width: 128px; height: 64px; }
-.prop-paint-hill { left: 500px; top: 20px; width: 128px; height: 64px; }
-.prop-clock { left: 700px; top: 20px; width: 64px; height: 64px; }
+.prop-paint-hill { left: 274px; top: 24px; width: 96px; height: 48px; object-fit: contain; }
+.prop-paint-sun { left: 514px; top: 24px; width: 96px; height: 48px; object-fit: contain; }
+.prop-clock { left: 682px; top: 20px; width: 62px; height: 62px; object-fit: contain; }
 
 .room-arrow {
   position: absolute;
@@ -673,17 +706,15 @@ input:focus-visible {
   transform: scaleX(-1);
 }
 
-.prop-bookshelf { left: 668px; top: 108px; width: 188px; height: 192px; object-fit: contain; }
-.prop-fireplace { left: 326px; top: 106px; width: 128px; height: 192px; object-fit: contain; }
-.prop-lamp { left: 250px; top: 112px; width: 64px; height: 188px; }
-.prop-console { left: 470px; top: 330px; width: 192px; height: 100px; }
-.prop-tv { left: 494px; top: 258px; width: 144px; height: 80px; }
-.prop-rug { left: 200px; top: 350px; width: 256px; height: 128px; }
-.prop-sofa { left: 30px; top: 310px; width: 192px; height: 128px; object-fit: contain; }
-.prop-coffeetable { left: 240px; top: 385px; width: 128px; height: 64px; }
-.prop-plant { left: 778px; top: 370px; width: 60px; height: 120px; }
-.prop-bowl { left: 388px; top: 406px; width: 64px; height: 64px; }
-.prop-bed { left: 630px; top: 428px; width: 128px; height: 96px; }
+.prop-bookshelf { left: 636px; top: 96px; width: 206px; height: 210px; object-fit: contain; }
+.prop-fireplace { left: 342px; top: -2px; width: 200px; height: 300px; object-fit: contain; object-position: top center; }
+.prop-lamp { left: 262px; top: 96px; width: 68px; height: 202px; object-fit: contain; }
+.prop-rug { left: 16px; top: 334px; width: 260px; height: 140px; }
+.prop-sofa { left: 32px; top: 194px; width: 228px; height: 152px; object-fit: contain; }
+.prop-coffeetable { left: 70px; top: 356px; width: 152px; height: 76px; object-fit: contain; }
+.prop-plant { left: 778px; top: 362px; width: 68px; height: 136px; object-fit: contain; }
+.prop-bowl { left: 360px; top: 388px; width: 72px; height: 72px; object-fit: contain; }
+.prop-bed { left: 616px; top: 408px; width: 152px; height: 114px; object-fit: contain; }
 
 /* Cat Sprite (6x scaled 16x16 spritesheet = 96x96) */
 .cat-sprite {
@@ -724,7 +755,7 @@ input:focus-visible {
 }
 
 .cat-pampered-walk-placeholder {
-  filter: drop-shadow(0 0 6px rgba(255, 224, 128, 0.9));
+  filter: drop-shadow(0 0 6px rgba(255, 224, 128, 0.72)) drop-shadow(0 0 14px rgba(255, 200, 72, 0.42));
 }
 
 .cat-sparkle {
@@ -829,6 +860,44 @@ input:focus-visible {
   100% { transform: translateY(-6px) scale(1.04); }
 }
 
+.cat-eat-nom {
+  animation: catEatNom 0.28s ease-in-out infinite alternate;
+}
+
+@keyframes catEatNom {
+  0% { transform: scaleX(-1) translateY(0) scaleY(1); }
+  100% { transform: scaleX(-1) translateY(5px) scaleY(0.95); }
+}
+
+.eat-crumb {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  background: #d9a25b;
+  border: 1px solid #2c2118;
+  pointer-events: none;
+  animation: eatCrumbPop 0.55s ease-out forwards;
+}
+
+@keyframes eatCrumbPop {
+  0% { opacity: 1; transform: translate(0, 0) scale(1); }
+  100% { opacity: 0; transform: translate(var(--dx, 10px), -22px) scale(0.7); }
+}
+
+.eat-fish-treat {
+  position: absolute;
+  width: 34px;
+  height: 34px;
+  pointer-events: none;
+  image-rendering: pixelated;
+  animation: fishTreatBob 0.32s ease-in-out infinite alternate;
+}
+
+@keyframes fishTreatBob {
+  0% { transform: translateY(0) rotate(-6deg); }
+  100% { transform: translateY(4px) rotate(6deg); }
+}
+
 .toy-heart {
   position: absolute;
   width: 20px;
@@ -853,41 +922,103 @@ input:focus-visible {
   }
 }
 
-/* Bathroom Layout (exact coordinates & layer order from Figma 332:5439) */
+/* Bathroom Layout (pixel-art tiles & unified fixtures) */
 .bathroom-view {
-  background: #c4c6c8;
+  background-color: #bcc3c9;
+  background-image:
+    linear-gradient(to right, #a6aeb6 4px, transparent 4px),
+    linear-gradient(to bottom, #a6aeb6 4px, transparent 4px);
+  background-size: 36px 36px;
 }
 
-.bath-wall {
+.bath-wall-tile {
   position: absolute;
-  top: -31px;
-  width: 561px;
-  height: 296px;
-  object-fit: contain;
+  left: 0;
+  top: 0;
+  width: 856px;
+  height: 310px;
+  background-color: #d6dce0;
+  background-image:
+    linear-gradient(to right, #c2c9cf 4px, transparent 4px),
+    linear-gradient(to bottom, #c2c9cf 4px, transparent 4px);
+  background-size: 40px 24px;
+  border-bottom: 6px solid #7f8890;
+  box-shadow: 0 4px 0 #2c2118;
+  pointer-events: none;
 }
-.bath-wall-left { left: -129px; }
-.bath-wall-right { left: 415px; }
 
-.bath-window { left: 314px; top: 20px; width: 168px; height: 98px; object-fit: cover; object-position: top; }
-.bath-locker { left: -9px; top: 85px; width: 99px; height: 221px; object-fit: contain; }
-.bath-mirror { left: 118px; top: 94px; width: 152px; height: 72px; object-fit: contain; }
-.bath-rug-sink { left: 123px; top: 278px; width: 153px; height: 91px; object-fit: contain; }
-.bath-cabinet { left: 128px; top: 158px; width: 143px; height: 192px; object-fit: contain; }
-.bath-sink { left: 106px; top: 166px; width: 183px; height: 95px; object-fit: contain; }
+.bath-window {
+  left: 288px;
+  top: 20px;
+  width: 180px;
+  height: 104px;
+  object-fit: cover;
+  object-position: top;
+  border: 4px solid #2c2118;
+  background: #9fc5d8;
+}
+.bath-locker { left: 4px; top: 82px; width: 80px; height: 240px; object-fit: contain; }
+.bath-mirror {
+  left: 107px;
+  top: 56px;
+  width: 150px;
+  height: 104px;
+  object-fit: cover;
+  border: 4px solid #2c2118;
+  box-shadow: inset 0 0 0 4px #a6aeb5;
+}
+.bath-rug-sink { left: 100px; top: 328px; width: 165px; height: 95px; object-fit: contain; }
+.bath-cabinet { left: 100px; top: 214px; width: 165px; height: 110px; object-fit: contain; }
+.bath-sink { left: 102px; top: 170px; width: 160px; height: 105px; object-fit: contain; }
 
-.bath-rolls { left: 350px; top: 120px; width: 93px; height: 53px; object-fit: contain; }
-.bath-tp-holder { left: 314px; top: 205px; width: 49px; height: 38px; object-fit: contain; }
-.bath-rug-toilet { left: 331px; top: 265px; width: 129px; height: 97px; object-fit: contain; }
-.bath-toilet { left: 326px; top: 175px; width: 146px; height: 128px; object-fit: contain; }
+.bath-rolls { left: 316px; top: 134px; width: 125px; height: 75px; object-fit: contain; }
+.bath-tp-holder { left: 274px; top: 234px; width: 60px; height: 70px; object-fit: contain; }
+.bath-toilet { left: 334px; top: 204px; width: 90px; height: 150px; object-fit: contain; }
 
-.bath-towel-wall { left: 500px; top: 117px; width: 164px; height: 136px; object-fit: contain; }
-.bath-bottle-amber { left: 644px; top: 178px; width: 20px; height: 42px; object-fit: contain; }
-.bath-bottle-blue { left: 654px; top: 183px; width: 42px; height: 32px; object-fit: contain; }
-.bath-rug-tub { left: 611px; top: 315px; width: 218px; height: 93px; object-fit: contain; }
-.bath-tub { left: 595px; top: 209px; width: 250px; height: 98px; object-fit: contain; }
-.bath-curtain { left: 611px; top: 63px; width: 287px; height: 206px; object-fit: contain; z-index: 7; }
-.bath-towel-rim { left: 748px; top: 253px; width: 66px; height: 70px; object-fit: contain; z-index: 8; }
-.bath-plant { left: 785px; top: 408px; width: 60px; height: 120px; }
+.bath-towel-wall { left: 468px; top: 142px; width: 85px; height: 170px; object-fit: contain; }
+.bath-rug-tub { left: 566px; top: 368px; width: 256px; height: 116px; object-fit: contain; }
+.bath-tub { left: 564px; top: 236px; width: 260px; height: 128px; object-fit: contain; }
+.bath-curtain {
+  left: 610px;
+  top: 82px;
+  width: 220px;
+  height: 220px;
+  object-fit: contain;
+  z-index: 14;
+  transform-origin: right center;
+  transition: transform 0.25s ease-in-out, filter 0.25s ease-in-out;
+}
+.bath-curtain.bath-curtain-folded {
+  transform: scaleX(0.24);
+  filter: brightness(0.92) drop-shadow(-3px 0 0 rgba(44, 33, 24, 0.35));
+}
+.bath-plant { left: 16px; top: 388px; width: 64px; height: 128px; object-fit: contain; }
+
+.bath-fx-bubble {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  background: #e6f7ff;
+  border: 2px solid #2c2118;
+  box-shadow: inset -2px -2px 0 #9cd6f5;
+  pointer-events: none;
+  animation: bathBubbleFloat 0.9s ease-out forwards;
+}
+
+.bath-fx-drop {
+  position: absolute;
+  width: 6px;
+  height: 8px;
+  background: #7cc7f2;
+  border: 2px solid #2c2118;
+  pointer-events: none;
+  animation: eatCrumbPop 0.6s ease-out forwards;
+}
+
+@keyframes bathBubbleFloat {
+  0% { opacity: 0.95; transform: translate(0, 0) scale(0.75); }
+  100% { opacity: 0; transform: translate(var(--dx, 6px), -48px) scale(1.15); }
+}
 
 /* Build Mode */
 .build-view {
@@ -942,8 +1073,13 @@ input:focus-visible {
   box-shadow: inset 2px 2px 0 rgba(241, 226, 196, 0.25);
 }
 
-.pixel-btn:hover {
+.pixel-btn:hover:not(:disabled) {
   filter: brightness(1.08);
+}
+
+.pixel-btn:disabled {
+  opacity: 0.45;
+  cursor: default;
 }
 
 .pixel-btn.active,
@@ -1447,14 +1583,6 @@ input:focus-visible {
   color: #f1e2c4;
 }
 
-.settings-dialog-title {
-  gap: 12px;
-}
-
-.settings-title-text {
-  line-height: 1;
-}
-
 .dialog-body {
   padding: 14px 22px 16px;
   display: flex;
@@ -1574,7 +1702,7 @@ input:focus-visible {
   margin-top: 8px;
 }
 
-.dialog-actions-right {
+.dialog-actions-group {
   display: flex;
   align-items: center;
   gap: 8px;

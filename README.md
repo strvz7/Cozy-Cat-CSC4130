@@ -15,20 +15,21 @@ A pixel-art Windows desktop virtual pet companion built with **Electron**, **Nod
 
 | Room | Action | Base Effect | Notes |
 | --- | --- | --- | --- |
-| **Living Room** | **Feed** | `Hunger +2` | Fills bowl with kibble (`eat` animation); pushes `+1 default` trait |
-| **Living Room** | **Fish** | `Hunger +1`, `Mood +1` | Fish snack bowl animation; pushes `+2 fat` traits |
+| **Living Room** | **Feed** | `Hunger +2` | Fills bowl with pixel kibble (`p4_food.png`) and plays an archetype-aware munch animation with crumbs; pushes `+1 default` trait |
+| **Living Room** | **Fish** | `Hunger +1`, `Mood +1` | Archetype-aware fish treat munch animation with crumbs & hearts; pushes `+2 fat` traits |
 | **Living Room** | **Play** | Depends on equipped toy | **Yarn ball** plays `catwithyarn` animation; Shop toys launch interactive cursor-chase with hearts |
 | **Living Room** | **Pet** | `Mood +1` | Sidebar button or click directly on the cat (archetype bounce + floating hearts); pushes `+1 default` trait |
-| **Living Room** | **Sleep** | `Energy +3`, `Hunger -1` | Cat bed nap animation (`Hunger ≥ 1`); pushes `+1 default` trait |
-| **Bathroom** | **Bath** | `Energy +1`, `Mood -2` | Bathtub splash animation (`Mood ≥ 2`); pushes `+1 pampered` trait |
-| **Bathroom** | **Toilet** | `Hunger -1`, `Mood +1` | Toilet animation (`Hunger ≥ 1`); pushes `+1 pampered` trait |
-| **Bathroom** | **Wash Hands** | `Energy +1` | Sink paw-wash animation; pushes `+1 pampered` trait |
+| **Living Room** | **Sleep** | `Energy +3`, `Hunger -1` | Cat bed nap animation (`Hunger ≥ 1`) with sliced purring SFX; pushes `+1 default` trait |
+| **Bathroom** | **Bath** | `Energy +1`, `Mood -2` | Archetype-aware bathtub animation (`Mood ≥ 2`) with folding shower curtain & pixel soap bubbles; pushes `+1 pampered` trait |
+| **Bathroom** | **Toilet** | `Hunger -1`, `Mood +1` | Archetype-aware toilet animation (`Hunger ≥ 1`) with pixel sparkles; pushes `+1 pampered` trait |
+| **Bathroom** | **Wash Hands** | `Energy +1` | Archetype-aware washbasin animation with pixel water droplets & soap bubbles; pushes `+1 pampered` trait |
 | **Bathroom** | **Pet** | `Mood +1` | Sidebar button or click directly on the cat; pushes `+1 default` trait |
 
-Use the isometric arrow in the top corner of the room to switch between the **Living Room** and **Bathroom**.
+Use the isometric arrow in the top corner of the room to switch between the hearth-centered **Living Room** and the pixel-tiled **Bathroom**.
 
 ### Inventory (`Decorate`), Title-Bar HUD & HCI Polish
-- **Title Bar HUD**: Displays a clickable **Variation Badge (`?`)** that opens the visual **Cat Variations Guide** (with discovered sprites, `?` silhouettes for undiscovered forms, icon triggers, and return-to-default guidance), a clearly labeled **Shop + Paw Points (`pp`)** button with an amber notification dot when you can first afford an item, plus **Minimize (`_`)** and **Close (`×`)** buttons.
+- **Title Bar HUD & Native Window Controls**: Displays a color-coded **Variation Badge** paired with a beveled **`?`** button that opens the visual **Cat Variations Guide** (with discovered sprites, `?` silhouettes for undiscovered forms, icon triggers, and return-to-default guidance), a clearly labeled **Shop + Paw Points (`pp`)** button with an amber notification dot when you can first afford an item, plus unified pixel-SVG **Minimize (`_`)**, **Maximize/Restore (`□`/`❐`)**, and **Close (`×`)** buttons.
+- **Native Windows Snap & Scaling**: Dragging the title bar to the top of the screen or double-clicking it triggers native Windows Aero Snap / windowed fullscreen, scaling the `960×640` pixel stage cleanly with scale-aware pointer tracking and work-area bounds clamping so the window can never get stuck off-screen.
 - **Left Rail & Stat Previews**: Care actions and system buttons (`Inventory`, `Settings`) are visually separated; hovering a care button previews affected stat bars (green `+` / coral `-`), low stats (`≤ 2`) gently pulse, and unavailable/refused actions soft-dim with 2-word hover reasons.
 - **Non-Obstructive Feedback & Onboarding**: Status messages appear as a sleek top-center toast (never covering the cat), `Esc` closes any open modal or puts away a cursor toy, and first launch offers a skippable 3-tip onboarding card.
 - **Inventory**: Live scaled room preview across **Toys**, **Furniture** (Couches, Fireplaces, Bookshelves), **Walls**, and **Floors** (matching the Shop tab order). Locked items show their `pp` price badge and jump directly to the corresponding Cozy Shop tab.
@@ -37,11 +38,11 @@ Use the isometric arrow in the top corner of the room to switch between the **Li
 - **Sound effects** & **Background music** sliders (`0–100%`) combining trimmed real cat audio (`assets/audio/cat_meow.mp3` on Pet & Fish, `assets/audio/cat_purr.mp3` on Sleep) with a built-in Web Audio synthesizer (action chimes, shop purchase SFX, and smooth ambient low-pass sine-pad BGM).
 - **Show cat on desktop**: Keeps Cozy Cat on your Windows desktop when closing the room window, plus a **"Send cat to desktop now"** shortcut.
 - **Automatically Open Cozy Cat when System starts**: Configures OS login startup (`app.setLoginItemSettings`).
-- **UNDO**, **Set to Default** (resets settings only—preserves pet stats, room decor, `pp`, unlocks, and personality), and **Save Settings** (window close button is disabled while Settings is open).
+- **Error-Preventing Dialog Footer**: **`Cancel`** (far left), **`↩ Undo`** (enabled only when unsaved edits exist) + **`Set to Default`** (center; resets settings only while preserving pet stats, room decor, `pp`, unlocks, and personality), and **`Save Settings`** (far right). Clicking `Cancel`, clicking the backdrop, or pressing `Esc` exits without saving and restores previewed audio volumes.
 
 ### Windows Desktop Overlay & System Tray
 - **Click-Through Transparent Window**: Spans the primary display work area so clicks anywhere outside the cat, hint bubble, or menu pass straight through to your desktop apps (with Windows DWM focus/compositor refresh handling).
-- **Archetype Sync**: Desktop overlay mirrors your cat's current variation (`Default`, `Fat`, `Energetic`, `Pampered`), roaming speeds, Energetic pounce-jumps, and archetype-aware heart petting.
+- **Archetype Sync**: Desktop overlay mirrors your cat's current variation (`Default`, `Fat`, `Energetic`, `Pampered` with a soft golden glow), roaming speeds, Energetic pounce-jumps, and archetype-aware heart petting.
 - **Desktop Shortcuts Card**: First-launch compact shortcut guide (and reopenable anytime via **Shortcuts (?)** in the right-click menu).
 - **Desktop Cat Controls**:
   - **Left-click & drag cat**: Pick up and reposition the cat anywhere on your desktop (`cat_drag` sprite).

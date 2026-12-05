@@ -620,7 +620,10 @@ class DesktopOverlayController {
   }
 
   applyArchetypeIdleSprite(archetype) {
-    this.catEl.style.filter = '';
+    this.catEl.style.filter =
+      archetype === 'pampered'
+        ? 'drop-shadow(0 0 6px rgba(255, 224, 128, 0.72)) drop-shadow(0 0 14px rgba(255, 200, 72, 0.42))'
+        : '';
     this.catEl.style.backgroundRepeat = 'no-repeat';
     if (archetype === 'fat') {
       this.catEl.style.width = '120px';
@@ -646,7 +649,10 @@ class DesktopOverlayController {
   }
 
   applyArchetypeWalkSprite(archetype) {
-    this.catEl.style.filter = archetype === 'pampered' ? 'drop-shadow(0 0 6px rgba(255, 224, 128, 0.9))' : '';
+    this.catEl.style.filter =
+      archetype === 'pampered'
+        ? 'drop-shadow(0 0 6px rgba(255, 224, 128, 0.72)) drop-shadow(0 0 14px rgba(255, 200, 72, 0.42))'
+        : '';
     this.catEl.style.backgroundRepeat = 'no-repeat';
     if (archetype === 'fat') {
       this.catEl.style.width = '120px';

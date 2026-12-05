@@ -71,19 +71,19 @@ const ACTION_SPRITES = {
   bath: {
     frames: [0, 1, 2, 3, 4, 5].map((i) => `../../../assets/actions/bath/frame_${i}.png`),
     intervalMs: 320,
-    style: { left: '622px', top: '170px', width: '196px', height: '145px' },
-    hideIds: ['bath-tub', 'bath-curtain', 'bath-towel-rim', 'bath-bottle-amber', 'bath-bottle-blue'],
+    style: { left: '566px', top: '188px', width: '256px', height: '192px' },
+    hideIds: ['bath-tub'],
   },
   toilet: {
     frames: [0, 1, 2, 3, 4, 5, 6].map((i) => `../../../assets/actions/toilet/frame_${i}.png`),
     intervalMs: 280,
-    style: { left: '318px', top: '184px', width: '160px', height: '164px' },
-    hideIds: ['bath-toilet', 'bath-rug-toilet'],
+    style: { left: '296px', top: '198px', width: '168px', height: '172px' },
+    hideIds: ['bath-toilet'],
   },
   wash_hands: {
     frames: [0, 1, 2, 3, 4, 5, 6, 7].map((i) => `../../../assets/actions/wash_hands/frame_${i}.png`),
     intervalMs: 240,
-    style: { left: '116px', top: '178px', width: '166px', height: '170px' },
+    style: { left: '96px', top: '188px', width: '176px', height: '180px' },
     hideIds: ['bath-sink', 'bath-cabinet', 'bath-rug-sink'],
   },
 };
@@ -287,8 +287,11 @@ class RoomController {
     const maxBtn = document.getElementById('btn-maximize-app');
     if (maxBtn && window.cozyApi.onWindowStateChange) {
       window.cozyApi.onWindowStateChange(({ maximized }) => {
-        maxBtn.textContent = maximized ? '❐' : '□';
+        maxBtn.innerHTML = maximized
+          ? '<svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M4 1h7v7H9v3H1V4h3V1zm2 2v1h3v3h1V3H6zM3 6v3h4V6H3z" fill="currentColor" /></svg>'
+          : '<svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M2 2h8v8H2V2zm2 2v4h4V4H4z" fill="currentColor" /></svg>';
         maxBtn.title = maximized ? 'Restore Down' : 'Maximize';
+        maxBtn.setAttribute('aria-label', maxBtn.title);
       });
     }
   }
@@ -447,12 +450,14 @@ class RoomController {
       this.settingsDraft.soundEffects = Number(sliderSfx.value);
       document.getElementById('val-sfx').textContent = `${this.settingsDraft.soundEffects}%`;
       this.audio.setVolumes(this.settingsDraft.soundEffects, this.settingsDraft.backgroundMusic);
+      this.updateSettingsUndoButton();
     });
 
     sliderBgm.addEventListener('input', () => {
       this.settingsDraft.backgroundMusic = Number(sliderBgm.value);
       document.getElementById('val-bgm').textContent = `${this.settingsDraft.backgroundMusic}%`;
       this.audio.setVolumes(this.settingsDraft.soundEffects, this.settingsDraft.backgroundMusic);
+      this.updateSettingsUndoButton();
     });
 
     document.getElementById('toggle-desktop').addEventListener('click', () => {
@@ -470,8 +475,11 @@ class RoomController {
       window.cozyApi.sendToDesktop();
     });
 
-    document.getElementById('btn-settings-back').addEventListener('click', () => {
-      this.closeSettingsWithoutSaving();
+    document.getElementById('btn-settings-undo').addEventListener('click', () => {
+      if (!this.settingsSnapshotOnOpen) return;
+      this.settingsDraft = { ...this.settingsSnapshotOnOpen };
+      this.audio.setVolumes(this.settingsDraft.soundEffects, this.settingsDraft.backgroundMusic);
+      this.renderSettingsModal();
     });
 
     document.getElementById('btn-settings-cancel').addEventListener('click', () => {
@@ -741,6 +749,7 @@ class RoomController {
         frames: 4,
         sheetW: 384,
         intervalMs: 320,
+        placeholderGlow: true,
       };
     }
     return {
@@ -885,12 +894,14 @@ class RoomController {
 
     const bounds =
       currentRoom === 'bathroom'
-        ? { minX: 120, maxX: archetype === 'fat' ? 580 : 610, minY: 330, maxY: 410 }
+        ? { minX: 110, maxX: archetype === 'fat' ? 580 : 610, minY: 365, maxY: 432 }
         : { minX: 110, maxX: archetype === 'fat' ? 650 : 680, minY: 350, maxY: 425 };
 
-    // Clamp position when switching to wider fat cat
-    roam.x = Math.max(bounds.minX, Math.min(bounds.maxX, roam.x));
-    roam.y = Math.max(bounds.minY, Math.min(bounds.maxY, roam.y));
+    // Clamp position when switching to wider fat cat (skip while anchored to a fixture action)
+    if (!this._petAnimActive) {
+      roam.x = Math.max(bounds.minX, Math.min(bounds.maxX, roam.x));
+      roam.y = Math.max(bounds.minY, Math.min(bounds.maxY, roam.y));
+    }
 
     const wallClock = Date.now();
     const paused = this.isAnyModalOpen() || this._petAnimActive;
@@ -1264,18 +1275,28 @@ class RoomController {
 
     const livingCat = document.getElementById('living-cat');
     const bathCat = document.getElementById('bath-cat');
-    if (livingCat) livingCat.classList.remove('cat-pet-bounce');
-    if (bathCat) bathCat.classList.remove('cat-pet-bounce');
+    if (livingCat) livingCat.classList.remove('cat-pet-bounce', 'cat-eat-nom');
+    if (bathCat) {
+      bathCat.classList.remove('cat-pet-bounce', 'cat-eat-nom');
+      bathCat.style.zIndex = '';
+    }
+    if (this.roomRoam && this.roomRoam.bathroom && this.roomRoam.bathroom.y < 365) {
+      this.roomRoam.bathroom.y = 385;
+    }
+
+    document.querySelectorAll('.eat-fish-treat, .bath-fx-bubble, .bath-fx-drop').forEach((el) => el.remove());
 
     const livingAnim = document.getElementById('living-action-anim');
     const livingSpriteAnim = document.getElementById('living-sprite-anim');
     const bathAnim = document.getElementById('bath-action-anim');
     const livingBowl = document.getElementById('living-bowl');
+    const bathCurtain = document.getElementById('bath-curtain');
 
     if (livingAnim) livingAnim.classList.add('hidden');
     if (livingSpriteAnim) livingSpriteAnim.classList.add('hidden');
     if (bathAnim) bathAnim.classList.add('hidden');
     if (livingBowl) livingBowl.src = '../../../assets/figma/p4_empty.png';
+    if (bathCurtain) bathCurtain.classList.remove('bath-curtain-folded');
   }
 
   hideFixturesForAnimation(ids = []) {
@@ -1329,6 +1350,142 @@ class RoomController {
       return;
     }
 
+    // Archetype-aware Eat / Fish animation: keeps the current archetype cat sprite at native
+    // pixel resolution next to the bowl, munching with pixel crumbs (and fish treat / hearts).
+    if (animId === 'eat' || animId === 'fish') {
+      this._petAnimActive = true;
+      const archetype = this.getArchetypeId();
+      const catEl = document.getElementById('living-cat');
+      const livingBowl = document.getElementById('living-bowl');
+      const fxLayer = document.getElementById('toy-hearts-layer');
+      const roamPos = this.roomRoam.living;
+
+      // Move cat right beside the food bowl (left: 360, top: 388) facing left toward it
+      roamPos.x = archetype === 'fat' ? 416 : 422;
+      roamPos.y = archetype === 'fat' ? 360 : 366;
+      roamPos.facing = -1;
+      roamPos.mode = 'sit';
+
+      if (catEl) {
+        this.updateCatIdleSprites();
+        catEl.classList.remove('hidden');
+        catEl.classList.add('cat-eat-nom');
+      }
+
+      if (livingBowl) {
+        livingBowl.src =
+          animId === 'eat' ? '../../../assets/figma/p4_food.png' : '../../../assets/figma/p4_empty.png';
+      }
+
+      if (animId === 'fish' && fxLayer) {
+        const fishTreat = document.createElement('img');
+        fishTreat.className = 'eat-fish-treat';
+        fishTreat.src = '../../../assets/figma/ic_fish.png';
+        fishTreat.style.left = '378px';
+        fishTreat.style.top = '404px';
+        fxLayer.appendChild(fishTreat);
+      }
+
+      const emitMunchFx = () => {
+        if (!fxLayer) return;
+        for (let i = 0; i < 2; i += 1) {
+          const crumb = document.createElement('div');
+          crumb.className = 'eat-crumb';
+          crumb.style.left = `${392 + Math.round((Math.random() - 0.5) * 20)}px`;
+          crumb.style.top = `${416 + Math.round((Math.random() - 0.5) * 10)}px`;
+          crumb.style.setProperty('--dx', `${Math.round((Math.random() - 0.5) * 26)}px`);
+          fxLayer.appendChild(crumb);
+          setTimeout(() => crumb.remove(), 580);
+        }
+        if (animId === 'fish') {
+          this.spawnToyHeart(roamPos.x + (archetype === 'fat' ? 60 : 48), roamPos.y + 6, archetype === 'pampered');
+        }
+      };
+
+      emitMunchFx();
+      this.animTimer = setInterval(emitMunchFx, 340);
+      this.animEndTimer = setTimeout(() => {
+        this.stopActionAnimation();
+        this.updateCatIdleSprites();
+      }, durationMs);
+      return;
+    }
+
+    // Archetype-aware Bathroom actions (Bath, Toilet, Wash Hands): keeps the real current
+    // archetype cat sprite at native pixel resolution with crisp pixel bubbles / droplets.
+    if (animId === 'bath' || animId === 'toilet' || animId === 'wash_hands') {
+      this._petAnimActive = true;
+      const archetype = this.getArchetypeId();
+      const catEl = document.getElementById('bath-cat');
+      const fxLayer = document.getElementById('bath-fx-layer');
+      const roamPos = this.roomRoam.bathroom;
+
+      if (animId === 'bath') {
+        const bathCurtain = document.getElementById('bath-curtain');
+        if (bathCurtain) bathCurtain.classList.add('bath-curtain-folded');
+        roamPos.x = archetype === 'fat' ? 624 : 638;
+        roamPos.y = 216;
+        roamPos.facing = -1;
+      } else if (animId === 'toilet') {
+        roamPos.x = archetype === 'fat' ? 318 : 330;
+        roamPos.y = 228;
+        roamPos.facing = 1;
+      } else {
+        roamPos.x = archetype === 'fat' ? 124 : 136;
+        roamPos.y = 242;
+        roamPos.facing = -1;
+      }
+      roamPos.mode = 'sit';
+
+      if (catEl) {
+        this.updateCatIdleSprites();
+        catEl.style.zIndex = '13';
+        catEl.classList.remove('hidden');
+        catEl.classList.add(animId === 'toilet' ? 'cat-eat-nom' : 'cat-pet-bounce');
+      }
+
+      const emitBathFx = () => {
+        if (!fxLayer) return;
+        if (animId === 'bath') {
+          for (let i = 0; i < 3; i += 1) {
+            const b = document.createElement('div');
+            b.className = 'bath-fx-bubble';
+            b.style.left = `${630 + Math.round((Math.random() - 0.5) * 90)}px`;
+            b.style.top = `${240 + Math.round((Math.random() - 0.5) * 24)}px`;
+            b.style.setProperty('--dx', `${Math.round((Math.random() - 0.5) * 28)}px`);
+            fxLayer.appendChild(b);
+            setTimeout(() => b.remove(), 920);
+          }
+        } else if (animId === 'wash_hands') {
+          for (let i = 0; i < 2; i += 1) {
+            const d = document.createElement('div');
+            d.className = i === 0 ? 'bath-fx-drop' : 'bath-fx-bubble';
+            d.style.left = `${180 + Math.round((Math.random() - 0.5) * 36)}px`;
+            d.style.top = `${226 + Math.round((Math.random() - 0.5) * 14)}px`;
+            d.style.setProperty('--dx', `${Math.round((Math.random() - 0.5) * 24)}px`);
+            fxLayer.appendChild(d);
+            setTimeout(() => d.remove(), 900);
+          }
+        } else {
+          const spark = document.createElement('div');
+          spark.className = 'bath-fx-bubble';
+          spark.style.left = `${374 + Math.round((Math.random() - 0.5) * 34)}px`;
+          spark.style.top = `${224 + Math.round((Math.random() - 0.5) * 16)}px`;
+          spark.style.setProperty('--dx', `${Math.round((Math.random() - 0.5) * 18)}px`);
+          fxLayer.appendChild(spark);
+          setTimeout(() => spark.remove(), 900);
+        }
+      };
+
+      emitBathFx();
+      this.animTimer = setInterval(emitBathFx, 320);
+      this.animEndTimer = setTimeout(() => {
+        this.stopActionAnimation();
+        this.updateCatIdleSprites();
+      }, durationMs);
+      return;
+    }
+
     this._localAnimPlaying = true;
 
     // Play action: Yarn ball uses the classic catwithyarn.png animation; shop toys run interactive cursor-chase
@@ -1375,15 +1532,15 @@ class RoomController {
     if (animId === 'sleep') {
       let frame = 0;
       this.hideFixturesForAnimation(['living-bed']);
-      livingSpriteAnim.style.left = '630px';
-      livingSpriteAnim.style.top = '428px';
-      livingSpriteAnim.style.width = '128px';
-      livingSpriteAnim.style.height = '96px';
+      livingSpriteAnim.style.left = '616px';
+      livingSpriteAnim.style.top = '408px';
+      livingSpriteAnim.style.width = '152px';
+      livingSpriteAnim.style.height = '114px';
       livingSpriteAnim.style.backgroundImage = "url('../../../assets/cat/sleeping.png')";
-      livingSpriteAnim.style.backgroundSize = '384px 96px';
+      livingSpriteAnim.style.backgroundSize = '456px 114px';
       livingSpriteAnim.classList.remove('hidden');
       const step = () => {
-        livingSpriteAnim.style.backgroundPosition = `${-(frame * 128)}px 0px`;
+        livingSpriteAnim.style.backgroundPosition = `${-(frame * 152)}px 0px`;
         frame = (frame + 1) % 3;
       };
       step();
@@ -1399,6 +1556,11 @@ class RoomController {
     if (!spec) return;
 
     this.hideFixturesForAnimation(spec.hideIds || []);
+
+    if (animId === 'bath') {
+      const bathCurtain = document.getElementById('bath-curtain');
+      if (bathCurtain) bathCurtain.classList.add('bath-curtain-folded');
+    }
 
     const roamPos = room === 'bathroom' ? this.roomRoam.bathroom : this.roomRoam.living;
     const style =
@@ -1453,18 +1615,18 @@ class RoomController {
       notifyDot.classList.toggle('hidden', !hasAffordableLocked);
     }
 
-    // Archetype Badge
+    // Archetype Badge (status label, separated from clickable Guide button)
     const archetypeId = this.getArchetypeId();
     const archetypeInfo = (this.state.personality && this.state.personality.info) || {
       label: 'Cozy Cat',
       tagline: 'Balanced & easygoing',
     };
-    const pillEl = document.getElementById('hud-archetype-pill');
+    const badgeEl = document.getElementById('hud-archetype-badge');
     const pillLabel = document.getElementById('hud-archetype-label');
-    if (pillEl && pillLabel) {
+    if (badgeEl && pillLabel) {
       pillLabel.textContent = archetypeInfo.label;
-      pillEl.title = `${archetypeInfo.tagline} — Click for Cat Variations Guide`;
-      pillEl.className = `archetype-pill archetype-${archetypeId}`;
+      badgeEl.title = `${archetypeInfo.label}: ${archetypeInfo.tagline}`;
+      badgeEl.className = `archetype-badge archetype-${archetypeId}`;
     }
 
     this.updatePersistentReactionBubble();
@@ -1554,6 +1716,7 @@ class RoomController {
 
       const btn = document.createElement('button');
       btn.className = 'rail-btn';
+      btn.dataset.action = btnDef.id;
       if (isMeta) btn.classList.add('rail-btn-meta');
       if (btnDef.id === 'decorate' && this.buildMode) btn.classList.add('active');
       if (btnDef.id === 'settings' && this.settingsOpen) btn.classList.add('active');
@@ -2083,6 +2246,19 @@ class RoomController {
     const startupBtn = document.getElementById('toggle-startup');
     startupBtn.className = `toggle-chip ${this.settingsDraft.launchAtStartup ? 'on' : 'off'}`;
     startupBtn.textContent = this.settingsDraft.launchAtStartup ? '✓ ON' : 'OFF';
+
+    this.updateSettingsUndoButton();
+  }
+
+  updateSettingsUndoButton() {
+    const undoBtn = document.getElementById('btn-settings-undo');
+    if (!undoBtn || !this.settingsDraft || !this.settingsSnapshotOnOpen) return;
+    const hasChanges =
+      Number(this.settingsDraft.soundEffects) !== Number(this.settingsSnapshotOnOpen.soundEffects) ||
+      Number(this.settingsDraft.backgroundMusic) !== Number(this.settingsSnapshotOnOpen.backgroundMusic) ||
+      Boolean(this.settingsDraft.showCatOnDesktop) !== Boolean(this.settingsSnapshotOnOpen.showCatOnDesktop) ||
+      Boolean(this.settingsDraft.launchAtStartup) !== Boolean(this.settingsSnapshotOnOpen.launchAtStartup);
+    undoBtn.disabled = !hasChanges;
   }
 }
 

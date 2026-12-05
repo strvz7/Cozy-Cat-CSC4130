@@ -15,10 +15,10 @@
     <header id="title-bar" class="title-bar">
       <div class="title-left">
         <div class="title-text">Cozy Cat</div>
-        <button id="hud-archetype-pill" class="archetype-pill" title="Click to view Cat Variations Guide">
+        <span id="hud-archetype-badge" class="archetype-badge" title="Current cat form">
           <span id="hud-archetype-label">Cozy Cat</span>
-          <span class="archetype-pill-q">?</span>
-        </button>
+        </span>
+        <button id="hud-archetype-pill" class="guide-hud-btn" title="Cat Variations Guide" aria-label="Cat Variations Guide">?</button>
       </div>
       <div class="window-controls">
         <span id="hud-pp-delta" class="pp-delta">+1 pp</span>
@@ -31,10 +31,21 @@
           <span id="hud-pp-count">0</span>
           <span class="pp-unit">pp</span>
         </button>
-        <button id="btn-minimize-app" class="min-chip" title="Minimize">_</button>
-        <button id="btn-maximize-app" class="min-chip" title="Maximize">□</button>
-        <button id="btn-close-app" class="close-chip" title="Close Room">
-          <img src="../../../assets/figma/ic_x.png" alt="Close" />
+        <button id="btn-minimize-app" class="win-ctrl-btn" title="Minimize" aria-label="Minimize">
+          <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true">
+            <rect x="2" y="9" width="8" height="2" fill="currentColor" />
+          </svg>
+        </button>
+        <button id="btn-maximize-app" class="win-ctrl-btn" title="Maximize" aria-label="Maximize">
+          <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true">
+            <path d="M2 2h8v8H2V2zm2 2v4h4V4H4z" fill="currentColor" />
+          </svg>
+        </button>
+        <button id="btn-close-app" class="win-ctrl-btn win-ctrl-close" title="Close Room" aria-label="Close Room">
+          <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true">
+            <line x1="2.5" y1="2.5" x2="9.5" y2="9.5" stroke="currentColor" stroke-width="2" stroke-linecap="square" />
+            <line x1="9.5" y1="2.5" x2="2.5" y2="9.5" stroke="currentColor" stroke-width="2" stroke-linecap="square" />
+          </svg>
         </button>
       </div>
     </header>
@@ -107,8 +118,6 @@
           <img id="living-bookshelf" class="prop prop-bookshelf" src="../../../assets/figma/i_bookshelf.png" alt="" />
           <img id="living-fireplace" class="prop prop-fireplace" src="../../../assets/figma/i_fire_off.png" alt="" />
           <img class="prop prop-lamp" src="../../../assets/figma/i_lamp.png" alt="" />
-          <img class="prop prop-console" src="../../../assets/figma/i_console.png" alt="" />
-          <img class="prop prop-tv" src="../../../assets/figma/i_tv_off.png" alt="" />
           <img class="prop prop-rug" src="../../../assets/figma/i_rug_red.png" alt="" />
           <img id="living-sofa" class="prop prop-sofa" src="../../../assets/figma/i_sofa.png" alt="" />
           <img class="prop prop-coffeetable" src="../../../assets/figma/i_coffeetable.png" alt="" />
@@ -129,8 +138,7 @@
 
         <!-- Bathroom -->
         <div id="view-bathroom" class="room-view bathroom-view hidden">
-          <img class="bath-wall bath-wall-left" src="../../../assets/figma/bath_wall.png" alt="" />
-          <img class="bath-wall bath-wall-right" src="../../../assets/figma/bath_wall.png" alt="" />
+          <div class="bath-wall-tile"></div>
           <button id="btn-to-living" class="room-arrow room-arrow-left" title="Back to Living Room">
             <img src="../../../assets/figma/arrow_right.png" alt="To Living Room" />
           </button>
@@ -144,20 +152,17 @@
 
           <img class="prop bath-rolls" src="../../../assets/figma/bath_mirror_tile.png" alt="" />
           <img class="prop bath-tp-holder" src="../../../assets/figma/bath_soap.png" alt="" />
-          <img id="bath-rug-toilet" class="prop bath-rug-toilet" src="../../../assets/figma/bath_towel_hanging.png" alt="" />
           <img id="bath-toilet" class="prop bath-toilet" src="../../../assets/figma/bath_toilet_icon.png" alt="" />
 
           <img class="prop bath-towel-wall" src="../../../assets/figma/bath_shower_head.png" alt="" />
-          <img id="bath-bottle-amber" class="prop bath-bottle-amber" src="../../../assets/figma/bath_tp_holder.png" alt="" />
-          <img id="bath-bottle-blue" class="prop bath-bottle-blue" src="../../../assets/figma/bath_shampoo.png" alt="" />
           <img class="prop bath-rug-tub" src="../../../assets/figma/bath_curtain_rod.png" alt="" />
           <img id="bath-tub" class="prop bath-tub" src="../../../assets/figma/bath_rug_wide.png" alt="" />
           <img id="bath-curtain" class="prop bath-curtain" src="../../../assets/figma/bath_curtain.png" alt="" />
-          <img id="bath-towel-rim" class="prop bath-towel-rim" src="../../../assets/figma/bath_towel_rail.png" alt="" />
           <img class="prop bath-plant" src="../../../assets/figma/i_plant.png" alt="" />
 
           <div id="bath-cat" class="cat-sprite cat-sprite-bath" title="Click to Pet Cozy Cat"></div>
           <img id="bath-action-anim" class="action-anim hidden" alt="" />
+          <div id="bath-fx-layer" class="toy-hearts-layer"></div>
         </div>
 
         <!-- Inventory / Customize Mode -->
@@ -208,10 +213,7 @@
         <!-- Settings Modal -->
         <div id="settings-modal" class="modal-scrim hidden">
           <div class="settings-dialog">
-            <div class="dialog-title settings-dialog-title">
-              <button id="btn-settings-back" class="pixel-btn pixel-btn-sm pixel-btn-cream" title="Return without saving (Esc)">← Back</button>
-              <span class="settings-title-text">Settings</span>
-            </div>
+            <div class="dialog-title">Settings</div>
             <div class="dialog-body">
               <div class="section-heading">SOUND</div>
 
@@ -258,11 +260,12 @@
               </div>
 
               <div class="dialog-actions">
-                <button id="btn-settings-default" class="pixel-btn pixel-btn-brown">Set to Default</button>
-                <div class="dialog-actions-right">
-                  <button id="btn-settings-cancel" class="pixel-btn pixel-btn-cream">Cancel</button>
-                  <button id="btn-settings-save" class="pixel-btn pixel-btn-amber">Save Settings</button>
+                <button id="btn-settings-cancel" class="pixel-btn pixel-btn-cream">Cancel</button>
+                <div class="dialog-actions-group">
+                  <button id="btn-settings-undo" class="pixel-btn pixel-btn-cream" title="Revert unsaved edits inside Settings">↩ Undo</button>
+                  <button id="btn-settings-default" class="pixel-btn pixel-btn-brown">Set to Default</button>
                 </div>
+                <button id="btn-settings-save" class="pixel-btn pixel-btn-amber">Save Settings</button>
               </div>
             </div>
           </div>
