@@ -175,12 +175,31 @@ class RoomController {
 
   async init() {
     this.config = await window.cozyApi.getConfig();
-    this.bindWindowDrag();
+    this.updateViewportScale();
+    window.addEventListener('resize', () => this.updateViewportScale());
+    this.bindWindowControls();
     this.bindEvents();
     await this.fetchState();
     this.connectWebSocket();
     this.startIdleLoop();
     this.initOnboarding();
+  }
+
+  updateViewportScale() {
+    const app = document.getElementById('app');
+    if (!app) return;
+    const scale = Math.min(window.innerWidth / 960, window.innerHeight / 640);
+    app.style.transform = Math.abs(scale - 1) < 0.002 ? 'none' : `scale(${scale})`;
+  }
+
+  getLocalStageCoords(el, clientX, clientY) {
+    const rect = el.getBoundingClientRect();
+    const scaleX = rect.width && el.offsetWidth ? rect.width / el.offsetWidth : 1;
+    const scaleY = rect.height && el.offsetHeight ? rect.height / el.offsetHeight : 1;
+    return {
+      x: (clientX - rect.left) / scaleX,
+      y: (clientY - rect.top) / scaleY,
+    };
   }
 
   initOnboarding() {
@@ -264,38 +283,23 @@ class RoomController {
     };
   }
 
-  bindWindowDrag() {
-    const titleBar = document.getElementById('title-bar');
-    let dragging = false;
-    let lastX = 0;
-    let lastY = 0;
-
-    titleBar.addEventListener('mousedown', (e) => {
-      if (e.target.closest('button')) return;
-      dragging = true;
-      lastX = e.screenX;
-      lastY = e.screenY;
-    });
-
-    window.addEventListener('mousemove', (e) => {
-      if (!dragging) return;
-      const dx = e.screenX - lastX;
-      const dy = e.screenY - lastY;
-      lastX = e.screenX;
-      lastY = e.screenY;
-      if (dx !== 0 || dy !== 0) {
-        window.cozyApi.dragWindow(dx, dy);
-      }
-    });
-
-    window.addEventListener('mouseup', () => {
-      dragging = false;
-    });
+  bindWindowControls() {
+    const maxBtn = document.getElementById('btn-maximize-app');
+    if (maxBtn && window.cozyApi.onWindowStateChange) {
+      window.cozyApi.onWindowStateChange(({ maximized }) => {
+        maxBtn.textContent = maximized ? '❐' : '□';
+        maxBtn.title = maximized ? 'Restore Down' : 'Maximize';
+      });
+    }
   }
 
   bindEvents() {
     document.getElementById('btn-minimize-app').addEventListener('click', () => {
       window.cozyApi.minimizeRoomWindow();
+    });
+
+    document.getElementById('btn-maximize-app').addEventListener('click', () => {
+      window.cozyApi.toggleMaximizeRoomWindow();
     });
 
     document.getElementById('btn-close-app').addEventListener('click', () => {
@@ -365,11 +369,11 @@ class RoomController {
     const livingView = document.getElementById('view-living');
     if (livingView) {
       livingView.addEventListener('mousemove', (e) => {
-        const rect = livingView.getBoundingClientRect();
+        const pos = this.getLocalStageCoords(livingView, e.clientX, e.clientY);
         this.livingPointer.inside = true;
         this.livingPointer.overButton = Boolean(e.target.closest('button'));
-        this.livingPointer.x = Math.max(20, Math.min(836, e.clientX - rect.left));
-        this.livingPointer.y = Math.max(20, Math.min(518, e.clientY - rect.top));
+        this.livingPointer.x = Math.max(20, Math.min(836, pos.x));
+        this.livingPointer.y = Math.max(20, Math.min(518, pos.y));
         this.livingPointer.lastMovedAt = Date.now();
         this.updatePassiveToyCursor();
       });
@@ -397,8 +401,7 @@ class RoomController {
         this.shopOpen = false;
         this.render();
       } else if (this.settingsOpen) {
-        this.settingsOpen = false;
-        this.render();
+        this.closeSettingsWithoutSaving();
       } else if (this.buildMode) {
         this.buildMode = false;
         this.render();
@@ -467,10 +470,18 @@ class RoomController {
       window.cozyApi.sendToDesktop();
     });
 
-    document.getElementById('btn-settings-undo').addEventListener('click', () => {
-      this.settingsDraft = { ...this.settingsSnapshotOnOpen };
-      this.audio.setVolumes(this.settingsDraft.soundEffects, this.settingsDraft.backgroundMusic);
-      this.renderSettingsModal();
+    document.getElementById('btn-settings-back').addEventListener('click', () => {
+      this.closeSettingsWithoutSaving();
+    });
+
+    document.getElementById('btn-settings-cancel').addEventListener('click', () => {
+      this.closeSettingsWithoutSaving();
+    });
+
+    document.getElementById('settings-modal').addEventListener('click', (e) => {
+      if (e.target.id === 'settings-modal') {
+        this.closeSettingsWithoutSaving();
+      }
     });
 
     document.getElementById('btn-settings-default').addEventListener('click', () => {
@@ -587,6 +598,14 @@ class RoomController {
     this.settingsOpen = true;
     this.settingsSnapshotOnOpen = { ...this.state.settings };
     this.settingsDraft = { ...this.state.settings };
+    this.render();
+  }
+
+  closeSettingsWithoutSaving() {
+    this.settingsOpen = false;
+    if (this.state && this.state.settings) {
+      this.audio.setVolumes(this.state.settings.soundEffects, this.state.settings.backgroundMusic);
+    }
     this.render();
   }
 
@@ -1140,9 +1159,9 @@ class RoomController {
     let userMoved = false;
     this.toyChase.onMove = (e) => {
       userMoved = true;
-      const rect = livingView.getBoundingClientRect();
-      this.toyChase.pointerX = Math.max(36, Math.min(820, e.clientX - rect.left));
-      this.toyChase.pointerY = Math.max(250, Math.min(495, e.clientY - rect.top));
+      const pos = this.getLocalStageCoords(livingView, e.clientX, e.clientY);
+      this.toyChase.pointerX = Math.max(36, Math.min(820, pos.x));
+      this.toyChase.pointerY = Math.max(250, Math.min(495, pos.y));
       toyCursor.style.left = `${this.toyChase.pointerX}px`;
       toyCursor.style.top = `${this.toyChase.pointerY}px`;
     };

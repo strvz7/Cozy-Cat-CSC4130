@@ -6,12 +6,15 @@
 }
 
 html, body {
-  width: 960px;
-  height: 640px;
+  width: 100%;
+  height: 100%;
   overflow: hidden;
   background: #2c2118;
   font-family: 'Pixelify Sans', monospace;
   color: #f1e2c4;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
 }
 
 img {
@@ -28,6 +31,8 @@ img {
   position: relative;
   width: 960px;
   height: 640px;
+  flex-shrink: 0;
+  transform-origin: top center;
   border: 4px solid #2c2118;
   background: #2c2118;
   overflow: hidden;
@@ -45,11 +50,13 @@ img {
   align-items: center;
   justify-content: space-between;
   padding: 0 4px 0 10px;
-  cursor: grab;
+  -webkit-app-region: drag;
 }
 
-.title-bar:active {
-  cursor: grabbing;
+.archetype-pill,
+.window-controls,
+.window-controls * {
+  -webkit-app-region: no-drag;
 }
 
 .title-left {
@@ -1440,6 +1447,14 @@ input:focus-visible {
   color: #f1e2c4;
 }
 
+.settings-dialog-title {
+  gap: 12px;
+}
+
+.settings-title-text {
+  line-height: 1;
+}
+
 .dialog-body {
   padding: 14px 22px 16px;
   display: flex;
@@ -1557,6 +1572,12 @@ input:focus-visible {
   justify-content: space-between;
   gap: 10px;
   margin-top: 8px;
+}
+
+.dialog-actions-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
 /* Build Mode Shop Trigger */

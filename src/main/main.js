@@ -94,14 +94,36 @@ function handleRoomCloseRequest() {
   }
 }
 
+function sendMainWindowState() {
+  if (!mainWindow || mainWindow.isDestroyed()) return;
+  mainWindow.webContents.send('cozy:window-state', {
+    maximized: mainWindow.isMaximized(),
+  });
+}
+
+function clampMainWindowToWorkArea() {
+  if (!mainWindow || mainWindow.isDestroyed()) return;
+  if (mainWindow.isMaximized() || mainWindow.isFullScreen()) return;
+  const bounds = mainWindow.getBounds();
+  const display = screen.getDisplayMatching(bounds);
+  const wa = display.workArea;
+  const clampedY = Math.max(wa.y, Math.min(wa.y + wa.height - 40, bounds.y));
+  const clampedX = Math.max(wa.x - bounds.width + 120, Math.min(wa.x + wa.width - 120, bounds.x));
+  if (clampedX !== bounds.x || clampedY !== bounds.y) {
+    mainWindow.setPosition(Math.round(clampedX), Math.round(clampedY));
+  }
+}
+
 function createMainWindow() {
   mainWindow = new BrowserWindow({
     width: 960,
     height: 640,
+    minWidth: 960,
+    minHeight: 640,
     useContentSize: true,
     frame: false,
-    resizable: false,
-    maximizable: false,
+    resizable: true,
+    maximizable: true,
     transparent: false,
     backgroundColor: '#2c2118',
     icon: ICON_PATH,
@@ -113,6 +135,13 @@ function createMainWindow() {
   });
 
   mainWindow.loadFile(path.join(__dirname, '..', 'renderer', 'room', 'index.html'));
+
+  mainWindow.on('maximize', sendMainWindowState);
+  mainWindow.on('unmaximize', () => {
+    sendMainWindowState();
+    clampMainWindowToWorkArea();
+  });
+  mainWindow.on('moved', clampMainWindowToWorkArea);
 
   mainWindow.on('close', (e) => {
     if (!isQuitting) {
@@ -286,6 +315,15 @@ function registerIpc() {
 
   ipcMain.on('cozy:minimize-room', () => {
     if (mainWindow && !mainWindow.isDestroyed()) mainWindow.minimize();
+  });
+
+  ipcMain.on('cozy:toggle-maximize-room', () => {
+    if (!mainWindow || mainWindow.isDestroyed()) return;
+    if (mainWindow.isMaximized()) {
+      mainWindow.unmaximize();
+    } else {
+      mainWindow.maximize();
+    }
   });
 
   ipcMain.on('cozy:open-room', () => {

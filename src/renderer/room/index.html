@@ -32,6 +32,7 @@
           <span class="pp-unit">pp</span>
         </button>
         <button id="btn-minimize-app" class="min-chip" title="Minimize">_</button>
+        <button id="btn-maximize-app" class="min-chip" title="Maximize">□</button>
         <button id="btn-close-app" class="close-chip" title="Close Room">
           <img src="../../../assets/figma/ic_x.png" alt="Close" />
         </button>
@@ -207,7 +208,10 @@
         <!-- Settings Modal -->
         <div id="settings-modal" class="modal-scrim hidden">
           <div class="settings-dialog">
-            <div class="dialog-title">Settings</div>
+            <div class="dialog-title settings-dialog-title">
+              <button id="btn-settings-back" class="pixel-btn pixel-btn-sm pixel-btn-cream" title="Return without saving (Esc)">← Back</button>
+              <span class="settings-title-text">Settings</span>
+            </div>
             <div class="dialog-body">
               <div class="section-heading">SOUND</div>
 
@@ -254,9 +258,11 @@
               </div>
 
               <div class="dialog-actions">
-                <button id="btn-settings-undo" class="pixel-btn pixel-btn-cream">↩ UNDO</button>
                 <button id="btn-settings-default" class="pixel-btn pixel-btn-brown">Set to Default</button>
-                <button id="btn-settings-save" class="pixel-btn pixel-btn-amber">Save Settings</button>
+                <div class="dialog-actions-right">
+                  <button id="btn-settings-cancel" class="pixel-btn pixel-btn-cream">Cancel</button>
+                  <button id="btn-settings-save" class="pixel-btn pixel-btn-amber">Save Settings</button>
+                </div>
               </div>
             </div>
           </div>
