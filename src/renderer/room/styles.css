@@ -442,11 +442,16 @@ input:focus-visible {
 }
 
 .stat-delta.neg {
-  color: #f3a4a4;
+  color: #ff9c8e;
 }
 
 .stat-delta.pos {
-  color: #bde6a8;
+  color: #a9eb8e;
+}
+
+.stat-delta.preview {
+  opacity: 0.95;
+  text-shadow: 0 1px 0 #2c2118;
 }
 
 .stat-line {
@@ -1154,6 +1159,7 @@ input:focus-visible {
   background: #6a4528;
   border: 3px solid #2c2118;
   padding: 10px;
+  overflow-x: hidden;
   overflow-y: auto;
 }
 
@@ -1178,27 +1184,26 @@ input:focus-visible {
 
 .picker-grid {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 8px;
-}
-
-.picker-grid-3 {
-  grid-template-columns: repeat(3, 1fr);
 }
 
 .swatch-btn {
   position: relative;
+  min-width: 0;
   background: #5a3b22;
   border: 3px solid #2c2118;
-  padding: 6px;
+  padding: 6px 4px;
   cursor: pointer;
   display: flex;
   flex-direction: column;
   align-items: center;
+  text-align: center;
   gap: 4px;
   color: #f1e2c4;
   font-family: 'Pixelify Sans', monospace;
-  font-size: 12px;
+  font-size: 11px;
+  line-height: 1.15;
 }
 
 .swatch-btn.locked {
@@ -1268,7 +1273,7 @@ input:focus-visible {
   border: 2px solid #2c2118;
 }
 
-/* Hover Tooltip (Heuristic #5) */
+/* Hover Tooltip */
 .rail-tooltip {
   position: absolute;
   left: 8px;
@@ -1502,7 +1507,7 @@ input:focus-visible {
   text-align: center;
 }
 
-/* Skippable 3-Tip First-Launch Onboarding */
+/* First-Launch Onboarding */
 .onboarding-card {
   position: absolute;
   left: 16px;

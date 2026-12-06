@@ -30,7 +30,7 @@ Use the isometric arrow in the top corner of the room to switch between the hear
 ### Inventory (`Decorate`), Title-Bar HUD & HCI Polish
 - **Title Bar HUD & Native Window Controls**: Displays a color-coded **Variation Badge** paired with a beveled **`?`** button that opens the visual **Cat Variations Guide** (with discovered sprites, `?` silhouettes for undiscovered forms, icon triggers, and return-to-default guidance), a clearly labeled **Shop + Paw Points (`pp`)** button with an amber notification dot when you can first afford an item, plus unified pixel-SVG **Minimize (`_`)**, **Maximize/Restore (`□`/`❐`)**, and **Close (`×`)** buttons.
 - **Native Windows Snap & Scaling**: Dragging the title bar to the top of the screen or double-clicking it triggers native Windows Aero Snap / windowed fullscreen, scaling the `960×640` pixel stage cleanly with scale-aware pointer tracking and work-area bounds clamping so the window can never get stuck off-screen.
-- **Left Rail & Stat Previews**: Care actions and system buttons (`Inventory`, `Settings`) are visually separated; hovering a care button previews affected stat bars (green `+` / coral `-`), low stats (`≤ 2`) gently pulse, and unavailable/refused actions soft-dim with 2-word hover reasons.
+- **Left Rail & Stat Previews**: Care actions and system buttons (`Inventory`, `Settings`) are visually separated; hovering a care action (including `Play` and toys in the Play hover bar) highlights affected bars and displays colored `+n` / `-n` preview numbers right beside **HUNGER**, **ENERGY**, and **MOOD**, low stats (`≤ 2`) gently pulse, and unavailable/refused actions soft-dim with short block reasons.
 - **Non-Obstructive Feedback & Onboarding**: Status messages appear as a sleek top-center toast (never covering the cat), `Esc` closes any open modal or puts away a cursor toy, and first launch offers a skippable 3-tip onboarding card.
 - **Inventory**: Live scaled room preview across **Toys**, **Furniture** (Couches, Fireplaces, Bookshelves), **Walls**, and **Floors** (matching the Shop tab order). Locked items show their `pp` price badge and jump directly to the corresponding Cozy Shop tab.
 
@@ -163,7 +163,7 @@ No `.env` file or API keys are required to run the app locally. Optional overrid
 npm start
 ```
 
-Runs `electron .`, launches the embedded Express/WebSocket backend, opens the `960×640` Cozy Cat Room window, initializes the Windows system tray icon, and prepares the transparent Desktop Overlay window.
+Runs `electron .`, launches the embedded Express/WebSocket backend, opens the `960×640` Cozy Cat Room window, initializes the Windows system tray icon, and prepares the transparent Desktop Overlay window. On Windows, you can also double-click `Start Cozy Cat.vbs` to launch silently without a terminal window.
 
 *(Tip: Because Cozy Cat enforces a single-instance tray lock, click **Quit Cozy Cat** in the system tray before running `npm start` again after pulling updates or editing `config/game_balance.csv`.)*
 

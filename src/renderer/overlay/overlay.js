@@ -259,7 +259,7 @@ class DesktopOverlayController {
       });
     });
 
-    // Drag cat around anywhere on screen (disabled while in Toy/Pet mode so clicks pet directly!)
+    // Drag cat around on screen (disabled during Toy/Pet mode so clicks pet directly)
     this.catEl.addEventListener('mousedown', (e) => {
       if (e.button !== 0 || this.petting || this.toyMode) return;
       this.pointerDown = true;
@@ -673,8 +673,7 @@ class DesktopOverlayController {
   }
 
   applyArchetypeDragSprite(archetype) {
-    // Only default cat has a custom dangling drag sheet; other archetypes keep their
-    // own consistent sprite with a lifted dangle-sway so they never morph into default cat.
+    // Only default cat has a dangling sprite; other forms keep their own sprite with a tilt
     if (archetype === 'default') {
       this.catEl.style.width = '96px';
       this.catEl.style.filter = '';
@@ -704,7 +703,7 @@ class DesktopOverlayController {
       const maxX = Math.max(16, window.innerWidth - spriteWidth - 16);
 
       if (roaming && !this.menuOpen && !this.quitOpen) {
-        // Energetic cat spontaneously pounces/jumps around while roaming!
+        // Energetic cat hops periodically while roaming
         if (archetype === 'energetic' && this.jumpTicks > 0) {
           const stepIdx = this.jumpTotalTicks - this.jumpTicks;
           const t = (stepIdx + 0.5) / this.jumpTotalTicks;

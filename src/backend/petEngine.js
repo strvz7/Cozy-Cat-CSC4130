@@ -183,7 +183,7 @@ class PetEngine extends EventEmitter {
       return { ok: false, reason: 'unknown_action', message: `Unknown action: ${actionId}` };
     }
 
-    // Prevent mid-animation spamming bug documented in Heuristic Evaluation #4
+    // Block mid-animation duplicate triggers
     if (this.activeAction && now < this.activeAction.endsAt) {
       const result = {
         ok: false,
@@ -204,7 +204,7 @@ class PetEngine extends EventEmitter {
       };
     }
 
-    // Check full-bar guards (Heuristic Evaluation #4: show message instead of fake animation)
+    // Guard full-bar actions
     if (spec.fullCheckStat && this.state.pet[spec.fullCheckStat] >= STAT_MAX) {
       const result = {
         ok: false,
@@ -316,9 +316,7 @@ class PetEngine extends EventEmitter {
       return result;
     }
 
-    // Apply stat deltas & compute actual applied delta for +n / -n feedback.
-    // Anti-gaming measure: 1 naturally-decayed bar = 1 point, using max single-stat gain per action
-    // (e.g., Fish +1/+1 => 1, Sleep +3/-1 => 3). Invisible buffer >= 4 awards +1 pp and resets to 0.
+    // Track recovery against naturalDecay only (max single-stat gain per action -> +1 pp at buffer >= 4)
     if (!this.state.pet.naturalDecay) {
       this.state.pet.naturalDecay = { hunger: 0, energy: 0, mood: 0 };
     }

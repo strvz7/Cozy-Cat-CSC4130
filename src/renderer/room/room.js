@@ -1,19 +1,19 @@
 const LIVING_BUTTONS = [
-  { id: 'feed', icon: '../../../assets/figma/ic_bowl.png', title: 'Feed', desc: 'Fill food bowl (Hunger +2)' },
-  { id: 'fish', icon: '../../../assets/figma/ic_fish.png', title: 'Fish', desc: 'Fish treat: Hunger +1, Mood +1' },
-  { id: 'play', icon: '../../../assets/figma/ic_yarn.png', title: 'Play', desc: 'Yarn ball: Mood +2, Energy -1' },
-  { id: 'pet', icon: '../../../assets/figma/ic_heart.png', title: 'Pet', desc: 'Stroke the cat: Mood +1' },
-  { id: 'sleep', icon: '../../../assets/figma/ic_bed.png', title: 'Sleep', desc: 'Cat bed nap: Energy +3, Hunger -1' },
-  { id: 'decorate', icon: '../../../assets/figma/ic_decorate.png', title: 'Inventory', desc: 'Change furniture, walls, floors & toys' },
-  { id: 'settings', icon: '../../../assets/figma/ic_gear.png', title: 'Settings', desc: 'Sound, desktop companion & startup' },
+  { id: 'feed', icon: '../../../assets/figma/ic_bowl.png', title: 'Feed', desc: '+2 Hunger' },
+  { id: 'fish', icon: '../../../assets/figma/ic_fish.png', title: 'Fish', desc: '+1 Hunger, +1 Mood' },
+  { id: 'play', icon: '../../../assets/figma/ic_yarn.png', title: 'Play', desc: '+2 Mood, -1 Energy' },
+  { id: 'pet', icon: '../../../assets/figma/ic_heart.png', title: 'Pet', desc: '+1 Mood' },
+  { id: 'sleep', icon: '../../../assets/figma/ic_bed.png', title: 'Sleep', desc: '+3 Energy, -1 Hunger' },
+  { id: 'decorate', icon: '../../../assets/figma/ic_decorate.png', title: 'Inventory', desc: 'Toys, furniture, walls & floors' },
+  { id: 'settings', icon: '../../../assets/figma/ic_gear.png', title: 'Settings', desc: 'Audio, desktop overlay & startup' },
 ];
 
 const BATHROOM_BUTTONS = [
-  { id: 'bath', icon: '../../../assets/figma/bath_tub_icon.png', title: 'Bath', desc: 'Bubble bath: Energy +1, Mood -2' },
-  { id: 'toilet', icon: '../../../assets/figma/bath_toilet_icon.png', title: 'Toilet', desc: 'Use Toilet: Hunger -1, Mood +1' },
-  { id: 'wash_hands', icon: '../../../assets/figma/bath_sink_icon.png', title: 'Wash Hands', desc: 'Wash Paws: Energy +1' },
-  { id: 'pet', icon: '../../../assets/figma/ic_heart.png', title: 'Pet', desc: 'Stroke the cat: Mood +1' },
-  { id: 'settings', icon: '../../../assets/figma/ic_gear.png', title: 'Settings', desc: 'Sound, desktop companion & startup' },
+  { id: 'bath', icon: '../../../assets/figma/bath_tub_icon.png', title: 'Bath', desc: '+1 Energy, -2 Mood' },
+  { id: 'toilet', icon: '../../../assets/figma/bath_toilet_icon.png', title: 'Toilet', desc: '+1 Mood, -1 Hunger' },
+  { id: 'wash_hands', icon: '../../../assets/figma/bath_sink_icon.png', title: 'Wash Hands', desc: '+1 Energy' },
+  { id: 'pet', icon: '../../../assets/figma/ic_heart.png', title: 'Pet', desc: '+1 Mood' },
+  { id: 'settings', icon: '../../../assets/figma/ic_gear.png', title: 'Settings', desc: 'Audio, desktop overlay & startup' },
 ];
 
 const COUCH_ASSETS = {
@@ -362,6 +362,7 @@ class RoomController {
     if (toyQuickMenu) {
       toyQuickMenu.addEventListener('mouseenter', () => {
         clearTimeout(this.toyMenuHideTimer);
+        this.previewActionStats('play');
       });
       toyQuickMenu.addEventListener('mouseleave', () => {
         this.scheduleHideToyMenu();
@@ -1232,7 +1233,7 @@ class RoomController {
         this.applySpriteToEl(livingSpriteAnim, walkSpec, this.toyChase.frame);
       }
 
-      // Keep living roam position synced with toy chase so cat never teleports at end
+      // Keep main roam position synced when toy chase finishes
       this.roomRoam.living.x = this.toyChase.catX;
       this.roomRoam.living.y = this.toyChase.catY;
       this.roomRoam.living.facing = this.toyChase.facing;
@@ -1316,8 +1317,7 @@ class RoomController {
 
     const targetImg = room === 'bathroom' ? bathAnim : livingAnim;
 
-    // Archetype-aware Pet animation: keeps the real archetype cat sprite (no baked outline!)
-    // with a happy bounce + floating pixel hearts around its current position.
+    // Pet animation using the active archetype sprite + hearts
     if (animId === 'pet') {
       this._petAnimActive = true;
       const archetype = this.getArchetypeId();
@@ -1350,8 +1350,7 @@ class RoomController {
       return;
     }
 
-    // Archetype-aware Eat / Fish animation: keeps the current archetype cat sprite at native
-    // pixel resolution next to the bowl, munching with pixel crumbs (and fish treat / hearts).
+    // Eat / Fish animation using the active archetype sprite beside the bowl
     if (animId === 'eat' || animId === 'fish') {
       this._petAnimActive = true;
       const archetype = this.getArchetypeId();
@@ -1411,8 +1410,7 @@ class RoomController {
       return;
     }
 
-    // Archetype-aware Bathroom actions (Bath, Toilet, Wash Hands): keeps the real current
-    // archetype cat sprite at native pixel resolution with crisp pixel bubbles / droplets.
+    // Bath, Toilet, and Wash Hands animations using the active archetype sprite
     if (animId === 'bath' || animId === 'toilet' || animId === 'wash_hands') {
       this._petAnimActive = true;
       const archetype = this.getArchetypeId();
@@ -1631,7 +1629,7 @@ class RoomController {
 
     this.updatePersistentReactionBubble();
 
-    // Disable main window close X while Settings is open (Heuristic #9)
+    // Prevent closing the main window while Settings modal is open
     document.getElementById('btn-close-app').disabled = this.settingsOpen;
 
     this.renderRail();
@@ -1675,19 +1673,55 @@ class RoomController {
     return null;
   }
 
-  previewActionStats(actionId) {
-    this.clearStatPreviews();
-    if (!this.state || !this.state.actions || !this.state.actions[actionId]) return;
-    let deltas = this.state.actions[actionId].deltas || {};
+  getEffectiveActionDeltas(actionId, toyIdOverride = null) {
+    if (!this.state || !this.state.actions || !this.state.actions[actionId]) return {};
+    const toyId = toyIdOverride || (this.state.room && this.state.room.equippedToy) || 'yarn';
+    let base = this.state.actions[actionId].deltas || {};
     if (actionId === 'play') {
-      const equippedToy = (this.state.room && this.state.room.equippedToy) || 'yarn';
-      const toy = (this.state.catalog && this.state.catalog.toys || []).find((t) => t.id === equippedToy);
-      if (toy && toy.deltas) deltas = toy.deltas;
+      const toy = ((this.state.catalog && this.state.catalog.toys) || []).find((t) => t.id === toyId);
+      if (toy && toy.deltas) base = toy.deltas;
     }
+    const deltas = { ...base };
+    const archId = this.getArchetypeId();
+    const archInfo = (this.state.personality && this.state.personality.info) || {};
+    if (archId === 'fat' && (actionId === 'feed' || actionId === 'fish')) {
+      deltas.mood = (deltas.mood || 0) + 1;
+    } else if (archId === 'energetic' && actionId === 'play') {
+      deltas.mood = (deltas.mood || 0) + 1;
+      if (deltas.energy < 0) deltas.energy = Math.min(0, deltas.energy + 1);
+    } else if (archId === 'pampered') {
+      if (actionId === 'play' && toyId === 'teddy_bear') {
+        deltas.mood = Math.max(deltas.mood || 0, archInfo.teddyMoodMin ?? 3);
+      } else if (actionId === 'bath' || actionId === 'toilet' || actionId === 'wash_hands') {
+        deltas.mood = (deltas.mood || 0) + 1;
+      }
+    }
+    return deltas;
+  }
+
+  formatDeltaSummary(deltas) {
+    const names = { hunger: 'Hunger', energy: 'Energy', mood: 'Mood' };
+    const parts = [];
+    for (const stat of ['hunger', 'energy', 'mood']) {
+      const val = Number(deltas[stat] || 0);
+      if (!val) continue;
+      parts.push(`${val > 0 ? '+' : ''}${val} ${names[stat]}`);
+    }
+    return parts.join(', ');
+  }
+
+  previewActionStats(actionId, toyIdOverride = null) {
+    this.clearStatPreviews();
+    const deltas = this.getEffectiveActionDeltas(actionId, toyIdOverride);
     for (const [stat, val] of Object.entries(deltas)) {
       const el = document.getElementById(`stat-item-${stat}`);
       if (!el || !val) continue;
       el.classList.add(val > 0 ? 'stat-preview-pos' : 'stat-preview-neg');
+      const deltaEl = document.getElementById(`delta-${stat}`);
+      if (deltaEl && (!deltaEl.classList.contains('show') || deltaEl.classList.contains('preview'))) {
+        deltaEl.textContent = val > 0 ? `+${val}` : `${val}`;
+        deltaEl.className = `stat-delta show preview ${val > 0 ? 'pos' : 'neg'}`;
+      }
     }
   }
 
@@ -1695,6 +1729,10 @@ class RoomController {
     for (const stat of ['hunger', 'energy', 'mood']) {
       const el = document.getElementById(`stat-item-${stat}`);
       if (el) el.classList.remove('stat-preview-pos', 'stat-preview-neg');
+      const deltaEl = document.getElementById(`delta-${stat}`);
+      if (deltaEl && deltaEl.classList.contains('preview')) {
+        deltaEl.classList.remove('show', 'preview', 'pos', 'neg');
+      }
     }
   }
 
@@ -1736,13 +1774,13 @@ class RoomController {
         iconSrc = TOY_ASSETS[equippedToyId] || btnDef.icon;
         if (toySpec) {
           tooltipTitle = `Play (${toySpec.label})`;
-          tooltipDesc = toySpec.description || btnDef.desc;
         }
-      } else if (this.state.actions && this.state.actions[btnDef.id]) {
-        tooltipDesc = this.state.actions[btnDef.id].description || btnDef.desc;
+        tooltipDesc = this.formatDeltaSummary(this.getEffectiveActionDeltas('play', equippedToyId)) || btnDef.desc;
+      } else if (isAction) {
+        tooltipDesc = this.formatDeltaSummary(this.getEffectiveActionDeltas(btnDef.id)) || btnDef.desc;
       }
       if (blockReason) {
-        tooltipDesc = `${blockReason} (${tooltipDesc})`;
+        tooltipDesc = `${blockReason} · ${tooltipDesc}`;
       }
       img.src = iconSrc;
       img.alt = tooltipTitle;
@@ -1756,7 +1794,6 @@ class RoomController {
       }
 
       btn.addEventListener('mouseenter', () => {
-        if (isAction) this.previewActionStats(btnDef.id);
         if (btnDef.id === 'play') {
           tooltip.classList.add('hidden');
           this.showToyQuickMenu(8 + idx * 74);
@@ -1767,6 +1804,7 @@ class RoomController {
           tooltip.style.top = `${Math.min(450, 8 + idx * 74)}px`;
           tooltip.classList.remove('hidden');
         }
+        if (isAction) this.previewActionStats(btnDef.id);
       });
 
       btn.addEventListener('mouseleave', () => {
@@ -1875,9 +1913,22 @@ class RoomController {
     const row = menu.querySelector('#toy-quick-row');
     unlockedToys.forEach((toy) => {
       const b = document.createElement('button');
+      const toyDeltaText = this.formatDeltaSummary(this.getEffectiveActionDeltas('play', toy.id));
       b.className = `toy-quick-btn ${this.holdingToyOnCursor && toy.id === equippedId ? 'active' : ''}`;
-      b.title = `Hold ${toy.label} on cursor (${toy.description})`;
+      b.title = `${toy.label}: ${toyDeltaText}`;
       b.innerHTML = `<img src="${TOY_ASSETS[toy.id]}" alt="${toy.label}" />`;
+      b.addEventListener('mouseenter', () => {
+        this.previewActionStats('play', toy.id);
+        const hdr = menu.querySelector('.toy-quick-header');
+        if (hdr) hdr.textContent = `${toy.label} (${toyDeltaText})`;
+      });
+      b.addEventListener('mouseleave', () => {
+        this.previewActionStats('play', equippedId);
+        const hdr = menu.querySelector('.toy-quick-header');
+        if (hdr) {
+          hdr.textContent = `Toy Cursor: ${this.holdingToyOnCursor && equippedSpec ? equippedSpec.label : 'Off (Normal)'}`;
+        }
+      });
       b.addEventListener('click', (e) => {
         e.stopPropagation();
         this.holdingToyOnCursor = true;
@@ -1912,7 +1963,9 @@ class RoomController {
   hideToyQuickMenu() {
     clearTimeout(this.toyMenuHideTimer);
     const menu = document.getElementById('toy-quick-menu');
+    const wasOpen = menu && !menu.classList.contains('hidden');
     if (menu) menu.classList.add('hidden');
+    if (wasOpen) this.clearStatPreviews();
   }
 
   renderRoomDecor() {
@@ -1995,7 +2048,7 @@ class RoomController {
         <div class="picker-group-label">Fireplace</div>
         <div class="picker-grid" id="pick-fire"></div>
         <div class="picker-group-label">Bookshelves</div>
-        <div class="picker-grid picker-grid-3" id="pick-shelf"></div>
+        <div class="picker-grid" id="pick-shelf"></div>
       `;
 
       cat.couches.forEach((opt) => {

@@ -1,6 +1,5 @@
 /**
- * Procedural Web Audio synthesizer for Cozy Cat sound effects and soft ambient room tunes.
- * Avoids external audio file dependencies while respecting Settings volume sliders (0-100).
+ * Audio controller for Cozy Cat sound effects (MP3 clips + Web Audio synth) and ambient BGM.
  */
 class CozyAudio {
   constructor() {
@@ -59,7 +58,7 @@ class CozyAudio {
   }
 
   playCatMeow(rate = 1.0) {
-    // Trim leading/trailing silence from the ~5s meow clip; play only the meow (~1.55s-3.3s)
+    // Skip leading silence (~1.55s) so only the meow plays
     return this._playAudioClip(this.meowSrc, {
       startTime: 1.55,
       durationMs: 1750,
@@ -70,7 +69,7 @@ class CozyAudio {
   }
 
   playCatPurr(durationMs = 2600) {
-    // Sample a short purr slice from the ~53s track to match the 2.8s sleep cycle
+    // Play a short purr segment matching the sleep duration
     const startTime = 1.0 + Math.random() * 12.0;
     return this._playAudioClip(this.purrSrc, {
       startTime,
@@ -200,14 +199,14 @@ class CozyAudio {
 
   startMusic() {
     if (this.bgmTimer || this.bgmVolume <= 0.01) return;
-    // Ultra-smooth ambient lo-fi pad progression: Cmaj7 -> Am7 -> Fmaj7 -> G6
+    // Chord progression: Cmaj7 -> Am7 -> Fmaj7 -> G6
     const chords = [
       [261.63, 329.63, 392.0, 493.88],  // Cmaj7
       [220.0, 261.63, 329.63, 392.0],   // Am7
       [174.61, 220.0, 261.63, 329.63],  // Fmaj7
       [196.0, 246.94, 293.66, 329.63],  // G6
     ];
-    // Soft, lower-register melody with generous rests
+    // Lower-register melody notes with rests
     const melody = [
       523.25, null, null, 493.88,
       null, 440.0, null, null,
