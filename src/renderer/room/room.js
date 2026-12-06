@@ -218,7 +218,7 @@ class RoomController {
     const tips = [
       'Care for Cozy Cat on the left rail to earn Paw Points (pp).',
       'Open Shop or Inventory to unlock room decor & toys.',
-      'Click your cat badge up top to view all 4 cat variations!',
+      'Click ? beside your cat badge up top to view all 4 cat variations!',
     ];
     if (this.onboardingStep < 1 || this.onboardingStep > tips.length) {
       card.classList.add('hidden');
@@ -251,6 +251,13 @@ class RoomController {
           getState: () => this.state,
           applyState: (nextState) => this.applyState(nextState),
           showBanner: (msg) => this.showBanner(msg),
+          resetOnboarding: () => {
+            try {
+              localStorage.removeItem('cozy_room_onboarded');
+            } catch {}
+            this.onboardingStep = 1;
+            this.renderOnboarding();
+          },
         };
         const script = document.createElement('script');
         script.src = `${this.config.baseUrl}/api/admin/panel.js`;

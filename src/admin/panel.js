@@ -331,6 +331,7 @@
   });
 
   document.getElementById('admin-btn-reset').addEventListener('click', () => {
+    if (host.resetOnboarding) host.resetOnboarding();
     postAdmin('/api/admin/reset', {}, 'Admin: State reset to default!');
   });
 

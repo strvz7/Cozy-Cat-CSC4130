@@ -43,7 +43,7 @@ Use the isometric arrow in the top corner of the room to switch between the hear
 ### Windows Desktop Overlay & System Tray
 - **Click-Through Transparent Window**: Spans the primary display work area so clicks anywhere outside the cat, hint bubble, or menu pass straight through to your desktop apps (with Windows DWM focus/compositor refresh handling).
 - **Archetype Sync**: Desktop overlay mirrors your cat's current variation (`Default`, `Fat`, `Energetic`, `Pampered` with a soft golden glow), roaming speeds, Energetic pounce-jumps, and archetype-aware heart petting.
-- **Desktop Shortcuts Card**: First-launch compact shortcut guide (and reopenable anytime via **Shortcuts (?)** in the right-click menu).
+- **Desktop Arrival Toast & Shortcuts Card**: Switching from the room into desktop mode displays a brief top-center prompt reminding you to **right-click the cat (or `Alt+Shift+C`) for menu & shortcuts**, paired on first reveal with the compact **Desktop Shortcuts** bubble (reopenable anytime via **Shortcuts (?)** in the right-click menu).
 - **Desktop Cat Controls**:
   - **Left-click & drag cat**: Pick up and reposition the cat anywhere on your desktop (`cat_drag` sprite).
   - **Left-click cat**: Moves/scoots the cat away from your cursor so it never blocks desktop clicks.

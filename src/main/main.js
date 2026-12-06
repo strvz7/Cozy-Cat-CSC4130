@@ -78,6 +78,16 @@ function showDesktopOverlay() {
   }
   overlayWindow.setIgnoreMouseEvents(true, { forward: true });
   overlayWindow.showInactive();
+  const notifyOverlayShown = () => {
+    if (overlayWindow && !overlayWindow.isDestroyed() && overlayWindow.isVisible()) {
+      overlayWindow.webContents.send('cozy:overlay-command', { command: 'overlay-shown' });
+    }
+  };
+  if (overlayWindow.webContents.isLoading()) {
+    overlayWindow.webContents.once('did-finish-load', notifyOverlayShown);
+  } else {
+    notifyOverlayShown();
+  }
   if (mainWindow && !mainWindow.isDestroyed()) {
     mainWindow.hide();
   }

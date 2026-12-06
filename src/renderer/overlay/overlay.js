@@ -23,6 +23,9 @@ class DesktopOverlayController {
     this.toyCursorEl = document.getElementById('overlay-toy-cursor');
     this.toyBannerEl = document.getElementById('overlay-toy-banner');
     this.toyBannerIconEl = document.getElementById('overlay-toy-banner-icon');
+    this.arrivalToastEl = document.getElementById('overlay-arrival-toast');
+    this.pendingOverlayShown = false;
+    this.arrivalToastTimer = null;
 
     this.toyMode = false;
     this.toyPointerX = 540;
@@ -123,8 +126,8 @@ class DesktopOverlayController {
       pill.classList.toggle('on', isOn);
     }
 
-    if (!nextState.overlay.seenHintBubble && !this.hintTimeout && !this.menuOpen) {
-      this.showHintBubble();
+    if (this.pendingOverlayShown) {
+      this.handleOverlayShown();
     }
   }
 
@@ -439,7 +442,9 @@ class DesktopOverlayController {
 
     window.cozyApi.onOverlayShortcut((payload) => {
       if (!payload) return;
-      if (payload.command === 'toggle-menu') {
+      if (payload.command === 'overlay-shown') {
+        this.handleOverlayShown();
+      } else if (payload.command === 'toggle-menu') {
         this.dismissHint();
         this.menuOpen ? this.closeMenu() : this.openMenu();
       } else if (payload.command === 'toggle-toy-mode') {
@@ -448,6 +453,32 @@ class DesktopOverlayController {
         this.openQuitDialog();
       }
     });
+  }
+
+  handleOverlayShown() {
+    if (!this.state) {
+      this.pendingOverlayShown = true;
+      return;
+    }
+    this.pendingOverlayShown = false;
+    this.showArrivalToast();
+    if (!this.state.overlay.seenHintBubble && !this.menuOpen && !this.toyMode) {
+      this.showHintBubble(false);
+    }
+  }
+
+  showArrivalToast() {
+    if (!this.arrivalToastEl) return;
+    this.arrivalToastEl.classList.remove('hidden');
+    clearTimeout(this.arrivalToastTimer);
+    this.arrivalToastTimer = setTimeout(() => {
+      if (this.arrivalToastEl) this.arrivalToastEl.classList.add('hidden');
+    }, 5500);
+  }
+
+  hideArrivalToast() {
+    clearTimeout(this.arrivalToastTimer);
+    if (this.arrivalToastEl) this.arrivalToastEl.classList.add('hidden');
   }
 
   showHintBubble(autoHide = true) {
@@ -463,8 +494,11 @@ class DesktopOverlayController {
   }
 
   dismissHint() {
+    this.hideArrivalToast();
     if (!this.hintEl.classList.contains('hidden')) {
       this.hintEl.classList.add('hidden');
+      this.hoverCount = 0;
+      this.updateInteractiveFlag();
       fetch(`${this.config.baseUrl}/api/overlay/hint-dismiss`, { method: 'POST' }).catch(() => {});
     }
     if (this.hintTimeout) {

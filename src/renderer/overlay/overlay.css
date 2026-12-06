@@ -100,6 +100,28 @@ html, body {
   pointer-events: none;
 }
 
+/* Top-center Overlay Arrival Toast */
+.overlay-arrival-toast {
+  position: fixed;
+  top: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(59, 42, 28, 0.96);
+  border: 3px solid #2c2118;
+  padding: 7px 14px;
+  color: #f1e2c4;
+  font-size: 13px;
+  line-height: 1.25;
+  box-shadow: 0 4px 0 rgba(44, 33, 24, 0.35);
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: 35;
+}
+
+.overlay-arrival-toast strong {
+  color: #ffd86b;
+}
+
 /* Speech Hint Bubble / Shortcut Guide */
 .hint-bubble {
   position: absolute;

@@ -10,14 +10,19 @@
 </head>
 <body>
   <div id="overlay-root" class="overlay-root">
+    <!-- Overlay Arrival Banner (shown briefly when switching from Room to Desktop) -->
+    <div id="overlay-arrival-toast" class="overlay-arrival-toast hidden">
+      Cat is on desktop &mdash; <strong>Right-click the cat</strong> (or Alt+Shift+C) for menu &amp; shortcuts
+    </div>
+
     <!-- Brief Overlay Shortcut Guide (first launch & reopenable via menu) -->
     <div id="hint-bubble" class="hint-bubble interactive hidden">
       <div class="hint-title">Desktop Shortcuts</div>
       <ul class="hint-list">
-        <li><strong>Drag</strong> — Move cat anywhere</li>
-        <li><strong>Click</strong> — Scoot cat away</li>
-        <li><strong>Right-Click / Alt+Shift+C</strong> — Menu</li>
-        <li><strong>Alt+Shift+T</strong> — Toy &amp; Pet Mode (chase cursor + click to pet!)</li>
+        <li><strong>Right-Click cat / Alt+Shift+C</strong> &mdash; Menu &amp; Shortcuts</li>
+        <li><strong>Drag</strong> &mdash; Move cat anywhere</li>
+        <li><strong>Click</strong> &mdash; Scoot cat away</li>
+        <li><strong>Alt+Shift+T</strong> &mdash; Toy &amp; Pet Mode (chase cursor + click to pet!)</li>
       </ul>
       <div class="hint-actions">
         <button id="btn-hint-dismiss" class="hint-ok-btn">Got it</button>
